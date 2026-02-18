@@ -22,7 +22,7 @@ import org.springframework.core.style.ToStringCreator;
 import org.springframework.data.annotation.Transient;
 import org.springframework.data.relational.core.mapping.Column;
 import org.springframework.data.relational.core.mapping.Table;
-import org.springframework.samples.petclinic.model.Person;
+import org.springframework.samples.petclinic.model.Individual;
 import org.springframework.util.Assert;
 
 import jakarta.validation.constraints.Pattern;
@@ -39,7 +39,7 @@ import jakarta.validation.constraints.NotBlank;
  * @author Wick Dynex
  */
 @Table("owners")
-public class Owner extends Person {
+public class Owner extends Individual {
 
 	@Column("address")
 	@NotBlank

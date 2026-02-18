@@ -29,7 +29,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.server.ServerWebExchange;
 
 import jakarta.validation.Valid;
-import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 /**
@@ -43,13 +42,13 @@ import reactor.core.publisher.Mono;
 @Controller
 class VisitController {
 
-	private final OwnerService ownerService;
+	private final ReactiveOwnerService ownerService;
 
-	private final PetService petService;
+	private final PetManager petService;
 
-	private final VisitService visitService;
+	private final VisitRepository visitService;
 
-	public VisitController(OwnerService ownerService, PetService petService, VisitService visitService) {
+	public VisitController(ReactiveOwnerService ownerService, PetManager petService, VisitRepository visitService) {
 		this.ownerService = ownerService;
 		this.petService = petService;
 		this.visitService = visitService;

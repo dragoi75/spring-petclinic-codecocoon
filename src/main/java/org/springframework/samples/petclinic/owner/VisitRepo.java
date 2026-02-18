@@ -13,17 +13,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.springframework.samples.petclinic.vet;
+package org.springframework.samples.petclinic.owner;
 
 import org.springframework.data.r2dbc.repository.R2dbcRepository;
 import reactor.core.publisher.Flux;
 
-/**
- * Repository interface for {@link VetSpecialty} entities. Handles the many-to-many
- * relationship between Vet and Specialty.
- */
-public interface VetSpecialtyRepository extends R2dbcRepository<VetSpecialty, Integer> {
+public interface VisitRepo extends R2dbcRepository<Visit, Integer> {
 
-	Flux<VetSpecialty> findAllByVetId(Integer vetId);
+	Flux<Visit> findByPetId(Integer petId);
 
 }

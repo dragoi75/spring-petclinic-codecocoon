@@ -23,7 +23,7 @@ import jakarta.validation.constraints.NotBlank;
  *
  * @author Ken Krebs
  */
-public class Person extends BaseEntity {
+public class Individual extends AbstractEntity {
 
 	@Column("first_name")
 	@NotBlank

@@ -18,19 +18,19 @@ package org.springframework.samples.petclinic;
 
 import org.springframework.aot.hint.RuntimeHints;
 import org.springframework.aot.hint.RuntimeHintsRegistrar;
-import org.springframework.samples.petclinic.model.BaseEntity;
-import org.springframework.samples.petclinic.model.Person;
+import org.springframework.samples.petclinic.model.AbstractEntity;
+import org.springframework.samples.petclinic.model.Individual;
 import org.springframework.samples.petclinic.vet.Vet;
 
-public class PetClinicRuntimeHints implements RuntimeHintsRegistrar {
+public class PetClinicRuntimeHintsRegistrar implements RuntimeHintsRegistrar {
 
 	@Override
 	public void registerHints(RuntimeHints hints, ClassLoader classLoader) {
 		hints.resources().registerPattern("db/*"); // https://github.com/spring-projects/spring-boot/issues/32654
 		hints.resources().registerPattern("messages/*");
 		hints.resources().registerPattern("mysql-default-conf");
-		hints.serialization().registerType(BaseEntity.class);
-		hints.serialization().registerType(Person.class);
+		hints.serialization().registerType(AbstractEntity.class);
+		hints.serialization().registerType(Individual.class);
 		hints.serialization().registerType(Vet.class);
 	}
 

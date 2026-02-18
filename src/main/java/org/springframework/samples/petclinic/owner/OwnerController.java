@@ -50,9 +50,9 @@ class OwnerController {
 
 	private static final int PAGE_SIZE = 5;
 
-	private final OwnerService ownerService;
+	private final ReactiveOwnerService ownerService;
 
-	public OwnerController(OwnerService ownerService) {
+	public OwnerController(ReactiveOwnerService ownerService) {
 		this.ownerService = ownerService;
 	}
 

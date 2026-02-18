@@ -26,7 +26,7 @@ import java.util.Set;
 class R2dbcPetRepositoryTests {
 
 	@Autowired
-	private PetRepository petRepository;
+	private OwnerPetRepository petRepository;
 
 	@Test
 	void shouldFindPetsByOwnerId() {

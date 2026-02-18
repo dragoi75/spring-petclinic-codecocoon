@@ -26,16 +26,16 @@ import java.util.Map;
 
 @Service
 @Transactional(readOnly = true)
-public class VetServiceImpl implements VetService {
+public class VetServiceImpl implements VetServiceReactive {
 
-	private final VetRepository vetRepository;
+	private final VeterinarianRepository vetRepository;
 
-	private final VetSpecialtyRepository vetSpecialtyRepository;
+	private final VetSpecialtiesRepository vetSpecialtyRepository;
 
-	private final SpecialtyRepository specialtyRepository;
+	private final SpecialtyRepo specialtyRepository;
 
-	public VetServiceImpl(VetRepository vetRepository, VetSpecialtyRepository vetSpecialtyRepository,
-			SpecialtyRepository specialtyRepository) {
+	public VetServiceImpl(VeterinarianRepository vetRepository, VetSpecialtiesRepository vetSpecialtyRepository,
+			SpecialtyRepo specialtyRepository) {
 		this.vetRepository = vetRepository;
 		this.vetSpecialtyRepository = vetSpecialtyRepository;
 		this.specialtyRepository = specialtyRepository;

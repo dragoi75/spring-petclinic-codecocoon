@@ -13,20 +13,24 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
 package org.springframework.samples.petclinic.owner;
 
+import org.springframework.data.r2dbc.repository.R2dbcRepository;
 import reactor.core.publisher.Flux;
-import reactor.core.publisher.Mono;
 
 /**
- * Service for {@link Pet} domain objects.
+ * Repository class for <code>PetType</code> domain objects.
+ *
+ * @author Patrick Baumgartner
  */
-public interface PetService {
 
-	Flux<Pet> findByOwnerId(Integer ownerId);
+public interface PetTypeDao extends R2dbcRepository<PetType, Integer> {
 
-	Mono<Pet> findByIdAndOwnerId(Integer id, Integer ownerId);
-
-	Mono<Pet> save(Owner owner, Pet pet);
+	/**
+	 * Retrieve all {@link PetType}s from the data store ordered by name.
+	 * @return a Flux of {@link PetType}s.
+	 */
+	Flux<PetType> findAllByOrderByName();
 
 }

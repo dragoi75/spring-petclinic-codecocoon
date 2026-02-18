@@ -38,11 +38,11 @@ import java.util.concurrent.ConcurrentHashMap;
 @Component
 public class PetTypeFormatter implements Formatter<PetType> {
 
-	private final PetTypeRepository types;
+	private final PetTypeDao types;
 
 	private final Map<String, PetType> petTypeCache = new ConcurrentHashMap<>();
 
-	public PetTypeFormatter(PetTypeRepository types) {
+	public PetTypeFormatter(PetTypeDao types) {
 		this.types = types;
 	}
 

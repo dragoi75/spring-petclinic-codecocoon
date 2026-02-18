@@ -44,7 +44,7 @@ import reactor.core.publisher.Flux;
 class PetTypeFormatterTests {
 
 	@Mock
-	private PetTypeRepository types;
+	private PetTypeDao types;
 
 	private PetTypeFormatter petTypeFormatter;
 

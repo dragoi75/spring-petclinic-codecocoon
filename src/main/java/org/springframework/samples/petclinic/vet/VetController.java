@@ -38,9 +38,9 @@ class VetController {
 
 	private static final int PAGE_SIZE = 5;
 
-	private final VetService vetService;
+	private final VetServiceReactive vetService;
 
-	public VetController(VetService vetService) {
+	public VetController(VetServiceReactive vetService) {
 		this.vetService = vetService;
 	}
 

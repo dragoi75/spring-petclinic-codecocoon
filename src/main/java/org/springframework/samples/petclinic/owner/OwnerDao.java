@@ -31,7 +31,7 @@ import reactor.core.publisher.Flux;
  * @author Michael Isvy
  * @author Wick Dynex
  */
-public interface OwnerRepository extends R2dbcRepository<Owner, Integer> {
+public interface OwnerDao extends R2dbcRepository<Owner, Integer> {
 
 	/**
 	 * Retrieve {@link Owner}s from the data store by last name, returning all owners

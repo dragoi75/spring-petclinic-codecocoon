@@ -24,7 +24,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.http.MediaType;
-import org.springframework.samples.petclinic.vet.VetRepository;
+import org.springframework.samples.petclinic.vet.VeterinarianRepository;
 import org.springframework.test.context.aot.DisabledInAotMode;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
@@ -33,7 +33,7 @@ import org.springframework.test.web.reactive.server.WebTestClient;
 public class PetClinicIntegrationTests {
 
 	@Autowired
-	private VetRepository vets;
+	private VeterinarianRepository vets;
 
 	@Autowired
 	private WebTestClient webTestClient;

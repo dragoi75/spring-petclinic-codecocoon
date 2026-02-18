@@ -20,7 +20,7 @@ import java.time.LocalDate;
 import org.springframework.data.relational.core.mapping.Column;
 import org.springframework.data.relational.core.mapping.Table;
 import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.samples.petclinic.model.BaseEntity;
+import org.springframework.samples.petclinic.model.AbstractEntity;
 
 import jakarta.validation.constraints.NotBlank;
 
@@ -31,7 +31,7 @@ import jakarta.validation.constraints.NotBlank;
  * @author Dave Syer
  */
 @Table("visits")
-public class Visit extends BaseEntity {
+public class Visit extends AbstractEntity {
 
 	@Column("visit_date")
 	@DateTimeFormat(pattern = "yyyy-MM-dd")
