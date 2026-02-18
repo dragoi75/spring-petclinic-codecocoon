@@ -28,53 +28,60 @@ import java.util.Map;
 @Transactional(readOnly = true)
 public class VetServiceImpl implements VetServiceReactive {
 
-	private final VeterinarianRepository vetRepository;
+	private final VeterinarianRepository veterinarianRepo;
 
-	private final VetSpecialtiesRepository vetSpecialtyRepository;
+	private final VetSpecialtiesRepository veterinarianSpecializationRepo;
 
-	private final SpecialtyRepo specialtyRepository;
+	private final SpecialtyRepo specializationRepo;
 
-	public VetServiceImpl(VeterinarianRepository vetRepository, VetSpecialtiesRepository vetSpecialtyRepository,
-			SpecialtyRepo specialtyRepository) {
-		this.vetRepository = vetRepository;
-		this.vetSpecialtyRepository = vetSpecialtyRepository;
-		this.specialtyRepository = specialtyRepository;
+	public VetServiceImpl(VeterinarianRepository veterinarianRepo,
+			VetSpecialtiesRepository veterinarianSpecializationRepo, SpecialtyRepo specializationRepo) {
+		this.veterinarianRepo = veterinarianRepo;
+		this.veterinarianSpecializationRepo = veterinarianSpecializationRepo;
+		this.specializationRepo = specializationRepo;
 	}
 
 	@Override
 	public Mono<Vets> getVetsAsListReactive() {
-		return vetRepository.findAll().flatMap(this::loadSpecialtiesForVet).collectList().map(vetList -> {
-			Vets vets = new Vets();
-			vets.getVetList().addAll(vetList);
-			return vets;
-		});
+		return veterinarianRepo.findAll()
+			.flatMap(this::loadSpecialtiesForVet)
+			.collectList()
+			.map(veterinarianCollection -> {
+				Vets veterinarianGroup = new Vets();
+				veterinarianGroup.getVetList().addAll(veterinarianCollection);
+				return veterinarianGroup;
+			});
 	}
 
 	@Override
-	public Flux<Vet> findAllPaginated(Pageable pageable) {
-		return vetRepository.findAllBy(pageable).flatMap(this::loadSpecialtiesForVet);
+	public Flux<Vet> findAllPaginated(Pageable pageRequest) {
+		return veterinarianRepo.findAllBy(pageRequest).flatMap(this::loadSpecialtiesForVet);
 	}
 
-	private Mono<Vet> loadSpecialtiesForVet(Vet vet) {
-		if (!vet.getSpecialties().isEmpty())
-			return Mono.just(vet);
+	private Mono<Vet> loadSpecialtiesForVet(Vet veterinarian) {
+		if (!veterinarian.getSpecialties().isEmpty())
+			return Mono.just(veterinarian);
 
-		Mono<Map<Integer, Specialty>> specialtyMapMono = specialtyRepository.findAll().collectMap(Specialty::getId);
+		Mono<Map<Integer, Specialty>> specializationByIdMono = specializationRepo.findAll()
+			.collectMap(Specialty::getId);
 
-		return vetSpecialtyRepository.findAllByVetId(vet.getId()).collectList().zipWith(specialtyMapMono).map(tuple -> {
-			List<VetSpecialty> vetSpecialties = tuple.getT1();
-			Map<Integer, Specialty> specialtyMap = tuple.getT2();
+		return veterinarianSpecializationRepo.findAllByVetId(veterinarian.getId())
+			.collectList()
+			.zipWith(specializationByIdMono)
+			.map(pair -> {
+				List<VetSpecialty> veterinarianSpecializations = pair.getT1();
+				Map<Integer, Specialty> specializationById = pair.getT2();
 
-			// Add all specialties to the vet
-			for (VetSpecialty vetSpecialty : vetSpecialties) {
-				Specialty specialty = specialtyMap.get(vetSpecialty.getSpecialtyId());
-				if (specialty != null) {
-					vet.addToSpecialties(specialty);
+				// Add all specialties to the vet
+				for (VetSpecialty veterinarianSpecialization : veterinarianSpecializations) {
+					Specialty specialization = specializationById.get(veterinarianSpecialization.getSpecialtyId());
+					if (specialization != null) {
+						veterinarian.addToSpecialties(specialization);
+					}
 				}
-			}
 
-			return vet;
-		});
+				return veterinarian;
+			});
 	}
 
 }

@@ -26,38 +26,38 @@ import reactor.core.publisher.Mono;
 @Transactional(readOnly = true)
 public class OwnerServiceImpl implements ReactiveOwnerService {
 
-	private final OwnerDao ownerRepository;
+	private final OwnerDao ownerDao;
 
-	private final PetManager petService;
+	private final PetManager petManager;
 
-	public OwnerServiceImpl(OwnerDao ownerRepository, PetManager petService) {
-		this.ownerRepository = ownerRepository;
-		this.petService = petService;
+	public OwnerServiceImpl(OwnerDao ownerDao, PetManager petManager) {
+		this.ownerDao = ownerDao;
+		this.petManager = petManager;
 	}
 
 	@Override
-	public Flux<Owner> findByLastNameStartsWithReactive(@Nullable String lastName, Pageable pageable) {
-		return ownerRepository.findByLastNameStartingWith(lastName == null ? "" : lastName, pageable)
+	public Flux<Owner> findByLastNameStartsWithReactive(@Nullable String surnamePrefix, Pageable pageRequest) {
+		return ownerDao.findByLastNameStartingWith(surnamePrefix == null ? "" : surnamePrefix, pageRequest)
 			.flatMap(this::loadOwner);
 	}
 
 	@Override
 	@Transactional
-	public Mono<Owner> saveOwner(Owner owner) {
-		return ownerRepository.save(owner);
+	public Mono<Owner> saveOwner(Owner subject) {
+		return ownerDao.save(subject);
 	}
 
 	@Override
-	public Mono<Owner> findReactiveById(Integer id) {
-		return ownerRepository.findById(id).flatMap(this::loadOwner);
+	public Mono<Owner> findReactiveById(Integer identifier) {
+		return ownerDao.findById(identifier).flatMap(this::loadOwner);
 	}
 
-	private Flux<Pet> findPetsByOwnerIdAsync(Integer ownerId) {
-		return petService.findPetsByOwnerId(ownerId);
+	private Flux<Pet> findPetsByOwnerIdAsync(Integer ownerIdentifier) {
+		return petManager.findPetsByOwnerId(ownerIdentifier);
 	}
 
-	private Mono<Owner> loadOwner(Owner owner) {
-		return findPetsByOwnerIdAsync(owner.getId()).doOnNext(owner::addToPets).then(Mono.just(owner));
+	private Mono<Owner> loadOwner(Owner subject) {
+		return findPetsByOwnerIdAsync(subject.getId()).doOnNext(subject::addToPets).then(Mono.just(subject));
 	}
 
 }

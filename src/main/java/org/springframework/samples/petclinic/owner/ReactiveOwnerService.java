@@ -25,10 +25,10 @@ import reactor.core.publisher.Mono;
  */
 public interface ReactiveOwnerService {
 
-	Flux<Owner> findByLastNameStartsWithReactive(@Nullable String lastName, Pageable pageable);
+	Flux<Owner> findByLastNameStartsWithReactive(@Nullable String surname, Pageable pageRequest);
 
-	Mono<Owner> saveOwner(Owner owner);
+	Mono<Owner> saveOwner(Owner proprietor);
 
-	Mono<Owner> findReactiveById(Integer id);
+	Mono<Owner> findReactiveById(Integer identifier);
 
 }

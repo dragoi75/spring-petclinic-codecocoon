@@ -36,33 +36,33 @@ import reactor.core.publisher.Mono;
 @Controller
 class VetController {
 
-	private static final int PAGE_SIZE = 5;
+	private static final int DEFAULT_PAGE_SIZE = 5;
 
-	private final VetServiceReactive vetService;
+	private final VetServiceReactive veterinarianService;
 
-	public VetController(VetServiceReactive vetService) {
-		this.vetService = vetService;
+	public VetController(VetServiceReactive veterinarianService) {
+		this.veterinarianService = veterinarianService;
 	}
 
 	@GetMapping("/vets.html")
-	public Mono<String> showVetList(@RequestParam(defaultValue = "1") int page, Model model) {
+	public Mono<String> showVetList(@RequestParam(defaultValue = "1") int pageIndex, Model paginationModel) {
 		// Here we are returning an object of type 'Vets' rather than a collection of Vet
 		// objects so it is simpler for Object-Xml mapping
-		Flux<Vet> vets = findAllPaginatedReactive(page);
-		return vets.collectList().map(listVets -> populatePaginationModel(page, listVets, model));
+		Flux<Vet> vetsFlux = findAllPaginatedReactive(pageIndex);
+		return vetsFlux.collectList().map(vetsList -> populatePaginationModel(pageIndex, vetsList, paginationModel));
 	}
 
-	private String populatePaginationModel(int page, List<Vet> listVets, Model model) {
-		model.addAttribute("currentPage", page);
+	private String populatePaginationModel(int pageIndex, List<Vet> vetsList, Model paginationModel) {
+		paginationModel.addAttribute("currentPage", pageIndex);
 		// model.addAttribute("totalPages", paginated.getTotalPages());
 		// model.addAttribute("totalItems", paginated.getTotalElements());
-		model.addAttribute("listVets", listVets);
+		paginationModel.addAttribute("listVets", vetsList);
 		return "vets/vetList";
 	}
 
-	private Flux<Vet> findAllPaginatedReactive(int page) {
-		Pageable pageable = PageRequest.of(page - 1, PAGE_SIZE);
-		return vetService.findAllPaginated(pageable);
+	private Flux<Vet> findAllPaginatedReactive(int pageIndex) {
+		Pageable pageRequest = PageRequest.of(pageIndex - 1, DEFAULT_PAGE_SIZE);
+		return veterinarianService.findAllPaginated(pageRequest);
 	}
 
 	@GetMapping({ "/vets" })
@@ -70,7 +70,7 @@ class VetController {
 	public Mono<Vets> showResourcesVetList() {
 		// Here we are returning an object of type 'Vets' rather than a collection of Vet
 		// objects so it is simpler for JSon/Object mapping
-		return vetService.getVetsAsListReactive();
+		return veterinarianService.getVetsAsListReactive();
 	}
 
 }

@@ -46,47 +46,49 @@ import reactor.core.publisher.Mono;
 @Controller
 class OwnerController {
 
-	private static final String VIEWS_OWNER_CREATE_OR_UPDATE_FORM = "owners/createOrUpdateOwnerForm";
+	private static final String OWNER_FORM_VIEW = "owners/createOrUpdateOwnerForm";
 
-	private static final int PAGE_SIZE = 5;
+	private static final int DEFAULT_PAGE_SIZE = 5;
 
-	private final ReactiveOwnerService ownerService;
+	private final ReactiveOwnerService ownerManager;
 
-	public OwnerController(ReactiveOwnerService ownerService) {
-		this.ownerService = ownerService;
+	public OwnerController(ReactiveOwnerService ownerManager) {
+		this.ownerManager = ownerManager;
 	}
 
 	@InitBinder
-	public void setAllowedFields(WebDataBinder dataBinder) {
-		dataBinder.setDisallowedFields("id");
+	public void setAllowedFields(WebDataBinder webDataBinder) {
+		webDataBinder.setDisallowedFields("id");
 	}
 
 	@ModelAttribute("owner")
-	public Mono<Owner> findOwner(@PathVariable(name = "ownerId", required = false) Integer ownerId) {
-		if (ownerId == null) {
+	public Mono<Owner> findOwner(@PathVariable(name = "ownerId", required = false) Integer id) {
+		if (id == null) {
 			return Mono.just(new Owner());
 		}
 
-		return ownerService.findReactiveById(ownerId);
+		return ownerManager.findReactiveById(id);
 	}
 
 	@GetMapping("/owners/new")
 	public Mono<String> initCreationForm() {
-		return Mono.just(VIEWS_OWNER_CREATE_OR_UPDATE_FORM);
+		return Mono.just(OWNER_FORM_VIEW);
 	}
 
 	@PostMapping("/owners/new")
-	public Mono<String> processCreationForm(@Valid Owner owner, BindingResult result, ServerWebExchange exchange) {
-		if (result.hasErrors()) {
-			return exchange.getSession()
-				.doOnNext(session -> session.getAttributes().put("error", "There was an error in creating the owner."))
-				.then(Mono.just(VIEWS_OWNER_CREATE_OR_UPDATE_FORM));
+	public Mono<String> processCreationForm(@Valid Owner proprietor, BindingResult bindingErrors,
+			ServerWebExchange webExchange) {
+		if (bindingErrors.hasErrors()) {
+			return webExchange.getSession()
+				.doOnNext(webSession -> webSession.getAttributes()
+					.put("error", "There was an error in creating the owner."))
+				.then(Mono.just(OWNER_FORM_VIEW));
 		}
 
-		return ownerService.saveOwner(owner)
-			.flatMap(savedOwner -> exchange.getSession()
-				.doOnNext(session -> session.getAttributes().put("message", "New Owner Created"))
-				.then(Mono.just("redirect:/owners/" + savedOwner.getId())));
+		return ownerManager.saveOwner(proprietor)
+			.flatMap(persistedProprietor -> webExchange.getSession()
+				.doOnNext(webSession -> webSession.getAttributes().put("message", "New Owner Created"))
+				.then(Mono.just("redirect:/owners/" + persistedProprietor.getId())));
 	}
 
 	@GetMapping("/owners/find")
@@ -95,83 +97,86 @@ class OwnerController {
 	}
 
 	@GetMapping("/owners")
-	public Mono<String> processFindForm(@RequestParam(defaultValue = "1") int page, Owner owner, BindingResult result,
-			Model model) {
-		Mono<List<Owner>> owners = findPaginatedOwnersByLastNameStartingWithReactive(page, owner.getLastName())
+	public Mono<String> processFindForm(@RequestParam(defaultValue = "1") int pageNumber, Owner proprietor,
+			BindingResult bindingErrors, Model viewModel) {
+		Mono<List<Owner>> ownerListMono = findPaginatedOwnersByLastNameStartingWithReactive(pageNumber,
+				proprietor.getLastName())
 			.collectList();
 
-		return owners.map(ownersResults -> {
-			if (ownersResults.isEmpty()) {
-				result.rejectValue("lastName", "notFound", "not found");
+		return ownerListMono.map(searchResults -> {
+			if (searchResults.isEmpty()) {
+				bindingErrors.rejectValue("lastName", "notFound", "not found");
 				return "owners/findOwners";
 			}
 
-			if (ownersResults.size() == 1) {
-				Owner foundOwner = ownersResults.get(0);
-				return "redirect:/owners/" + foundOwner.getId();
+			if (searchResults.size() == 1) {
+				Owner locatedProprietor = searchResults.get(0);
+				return "redirect:/owners/" + locatedProprietor.getId();
 			}
 
-			return populatePaginationModel(page, model, ownersResults);
+			return populatePaginationModel(pageNumber, viewModel, searchResults);
 		});
 	}
 
-	private String populatePaginationModel(int page, Model model, List<Owner> listOwners) {
-		model.addAttribute("currentPage", page);
+	private String populatePaginationModel(int pageNumber, Model viewModel, List<Owner> ownerList) {
+		viewModel.addAttribute("currentPage", pageNumber);
 		// model.addAttribute("totalPages", paginated.getTotalPages());
 		// model.addAttribute("totalItems", paginated.getTotalElements());
-		model.addAttribute("listOwners", listOwners);
+		viewModel.addAttribute("listOwners", ownerList);
 		return "owners/ownersList";
 	}
 
-	private Flux<Owner> findPaginatedOwnersByLastNameStartingWithReactive(int page, @Nullable String lastname) {
-		Pageable pageable = PageRequest.of(page - 1, PAGE_SIZE);
-		return ownerService.findByLastNameStartsWithReactive(lastname, pageable);
+	private Flux<Owner> findPaginatedOwnersByLastNameStartingWithReactive(int pageNumber,
+			@Nullable String lastNamePrefix) {
+		Pageable pagingRequest = PageRequest.of(pageNumber - 1, DEFAULT_PAGE_SIZE);
+		return ownerManager.findByLastNameStartsWithReactive(lastNamePrefix, pagingRequest);
 	}
 
 	@GetMapping("/owners/{ownerId}/edit")
 	public Mono<String> initUpdateOwnerForm() {
-		return Mono.just(VIEWS_OWNER_CREATE_OR_UPDATE_FORM);
+		return Mono.just(OWNER_FORM_VIEW);
 	}
 
 	@PostMapping("/owners/{ownerId}/edit")
-	public Mono<String> processUpdateOwnerForm(@Valid Owner owner, BindingResult result,
-			@PathVariable("ownerId") int ownerId, ServerWebExchange exchange) {
-		if (result.hasErrors()) {
-			return exchange.getSession()
-				.doOnNext(session -> session.getAttributes().put("error", "There was an error in updating the owner."))
-				.then(Mono.just(VIEWS_OWNER_CREATE_OR_UPDATE_FORM));
+	public Mono<String> processUpdateOwnerForm(@Valid Owner proprietor, BindingResult bindingErrors,
+			@PathVariable("ownerId") int id, ServerWebExchange webExchange) {
+		if (bindingErrors.hasErrors()) {
+			return webExchange.getSession()
+				.doOnNext(webSession -> webSession.getAttributes()
+					.put("error", "There was an error in updating the owner."))
+				.then(Mono.just(OWNER_FORM_VIEW));
 		}
 
-		if (owner.getId() != ownerId) {
-			result.rejectValue("id", "mismatch", "The owner ID in the form does not match the URL.");
-			return exchange.getSession()
-				.doOnNext(session -> session.getAttributes().put("error", "Owner ID mismatch. Please try again."))
+		if (proprietor.getId() != id) {
+			bindingErrors.rejectValue("id", "mismatch", "The owner ID in the form does not match the URL.");
+			return webExchange.getSession()
+				.doOnNext(webSession -> webSession.getAttributes().put("error", "Owner ID mismatch. Please try again."))
 				.then(Mono.just("redirect:/owners/{ownerId}/edit"));
 		}
 
-		return ownerService.saveOwner(owner)
-			.flatMap(savedOwner -> exchange.getSession()
-				.doOnNext(session -> session.getAttributes().put("message", "Owner Values Updated"))
+		return ownerManager.saveOwner(proprietor)
+			.flatMap(persistedProprietor -> webExchange.getSession()
+				.doOnNext(webSession -> webSession.getAttributes().put("message", "Owner Values Updated"))
 				.then(Mono.just("redirect:/owners/{ownerId}")));
 	}
 
 	/**
 	 * Custom handler for displaying an owner.
-	 * @param ownerId the ID of the owner to display
+	 * @param id the ID of the owner to display
 	 * @return a Mono<String> with the view name and model attributes
 	 */
 	@GetMapping("/owners/{ownerId}")
-	public Mono<String> showOwner(@PathVariable("ownerId") int ownerId, Model model, ServerWebExchange exchange) {
-		return exchange.getSession().flatMap(session -> {
-			Object message = session.getAttribute("message");
-			if (message != null) {
-				model.addAttribute("message", message);
-				session.getAttributes().remove("message");
+	public Mono<String> showOwner(@PathVariable("ownerId") int id, Model viewModel, ServerWebExchange webExchange) {
+		return webExchange.getSession().flatMap(webSession -> {
+			Object payload = webSession.getAttribute("message");
+			if (payload != null) {
+				viewModel.addAttribute("message", payload);
+				webSession.getAttributes().remove("message");
 			}
 
-			return ownerService.findReactiveById(ownerId)
-				.doOnNext(owner -> model.addAttribute("owner", owner))
-				.map(owner -> "owners/ownerDetails");
+			return ownerManager.findReactiveById(id)
+				.doOnNext(proprietor -> viewModel.addAttribute("owner", proprietor))
+				.map(proprietor -> "owners/ownerDetails");
 		});
 	}
 
