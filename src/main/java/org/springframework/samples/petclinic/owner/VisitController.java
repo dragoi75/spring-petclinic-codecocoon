@@ -70,11 +70,11 @@ class VisitController {
 	public Mono<Visit> loadPetWithVisit(@PathVariable("ownerId") int ownerId, @PathVariable("petId") int petId,
 			Map<String, Object> model) {
 
-		Mono<Owner> ownerMono = ownerService.findByIdReactive(ownerId)
+		Mono<Owner> ownerMono = ownerService.findReactiveById(ownerId)
 			.switchIfEmpty(Mono.error(new IllegalArgumentException(
 					"Owner not found with id: " + ownerId + ". Please ensure the ID is correct ")));
 
-		Mono<Pet> petMono = petService.findByIdAndOwnerId(petId, ownerId)
+		Mono<Pet> petMono = petService.findPetByIdAndOwnerId(petId, ownerId)
 			.switchIfEmpty(Mono.error(new IllegalArgumentException("Pet not found with id: " + petId
 					+ ". Please ensure the ID is correct " + "and the pet exists in the database.")));
 
@@ -109,7 +109,7 @@ class VisitController {
 		// Set the pet ID directly on the visit
 		visit.setPetId(petId);
 
-		return visitService.save(visit)
+		return visitService.saveVisit(visit)
 			.flatMap(savedVisit -> exchange.getSession()
 				.doOnNext(session -> session.getAttributes().put("message", "Your visit has been booked"))
 				.then(Mono.just("redirect:/owners/{ownerId}")));

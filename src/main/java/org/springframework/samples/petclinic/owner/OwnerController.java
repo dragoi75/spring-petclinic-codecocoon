@@ -67,7 +67,7 @@ class OwnerController {
 			return Mono.just(new Owner());
 		}
 
-		return ownerService.findByIdReactive(ownerId);
+		return ownerService.findReactiveById(ownerId);
 	}
 
 	@GetMapping("/owners/new")
@@ -83,7 +83,7 @@ class OwnerController {
 				.then(Mono.just(VIEWS_OWNER_CREATE_OR_UPDATE_FORM));
 		}
 
-		return ownerService.save(owner)
+		return ownerService.saveOwner(owner)
 			.flatMap(savedOwner -> exchange.getSession()
 				.doOnNext(session -> session.getAttributes().put("message", "New Owner Created"))
 				.then(Mono.just("redirect:/owners/" + savedOwner.getId())));
@@ -97,7 +97,8 @@ class OwnerController {
 	@GetMapping("/owners")
 	public Mono<String> processFindForm(@RequestParam(defaultValue = "1") int page, Owner owner, BindingResult result,
 			Model model) {
-		Mono<List<Owner>> owners = findPaginatedForOwnersLastNameReactive(page, owner.getLastName()).collectList();
+		Mono<List<Owner>> owners = findPaginatedOwnersByLastNameStartingWithReactive(page, owner.getLastName())
+			.collectList();
 
 		return owners.map(ownersResults -> {
 			if (ownersResults.isEmpty()) {
@@ -110,11 +111,11 @@ class OwnerController {
 				return "redirect:/owners/" + foundOwner.getId();
 			}
 
-			return addPaginationModel(page, model, ownersResults);
+			return populatePaginationModel(page, model, ownersResults);
 		});
 	}
 
-	private String addPaginationModel(int page, Model model, List<Owner> listOwners) {
+	private String populatePaginationModel(int page, Model model, List<Owner> listOwners) {
 		model.addAttribute("currentPage", page);
 		// model.addAttribute("totalPages", paginated.getTotalPages());
 		// model.addAttribute("totalItems", paginated.getTotalElements());
@@ -122,9 +123,9 @@ class OwnerController {
 		return "owners/ownersList";
 	}
 
-	private Flux<Owner> findPaginatedForOwnersLastNameReactive(int page, @Nullable String lastname) {
+	private Flux<Owner> findPaginatedOwnersByLastNameStartingWithReactive(int page, @Nullable String lastname) {
 		Pageable pageable = PageRequest.of(page - 1, PAGE_SIZE);
-		return ownerService.findByLastNameStartingWithReactive(lastname, pageable);
+		return ownerService.findByLastNameStartsWithReactive(lastname, pageable);
 	}
 
 	@GetMapping("/owners/{ownerId}/edit")
@@ -148,7 +149,7 @@ class OwnerController {
 				.then(Mono.just("redirect:/owners/{ownerId}/edit"));
 		}
 
-		return ownerService.save(owner)
+		return ownerService.saveOwner(owner)
 			.flatMap(savedOwner -> exchange.getSession()
 				.doOnNext(session -> session.getAttributes().put("message", "Owner Values Updated"))
 				.then(Mono.just("redirect:/owners/{ownerId}")));
@@ -168,7 +169,7 @@ class OwnerController {
 				session.getAttributes().remove("message");
 			}
 
-			return ownerService.findByIdReactive(ownerId)
+			return ownerService.findReactiveById(ownerId)
 				.doOnNext(owner -> model.addAttribute("owner", owner))
 				.map(owner -> "owners/ownerDetails");
 		});

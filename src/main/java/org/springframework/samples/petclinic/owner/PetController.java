@@ -64,7 +64,7 @@ class PetController {
 
 	@ModelAttribute("owner")
 	public Mono<Owner> findOwner(@PathVariable("ownerId") int ownerId) {
-		return this.ownerService.findByIdReactive(ownerId)
+		return this.ownerService.findReactiveById(ownerId)
 			.switchIfEmpty(Mono.error(new IllegalArgumentException(
 					"Owner not found with id: " + ownerId + ". Please ensure the ID is correct ")));
 	}
@@ -77,7 +77,7 @@ class PetController {
 			return Mono.just(new Pet());
 		}
 
-		return this.petService.findByIdAndOwnerId(petId, ownerId)
+		return this.petService.findPetByIdAndOwnerId(petId, ownerId)
 			.switchIfEmpty(Mono.error(new IllegalArgumentException("Pet not found with id: " + petId
 					+ ". Please ensure the ID is correct " + "and the pet exists in the database.")));
 	}
@@ -116,7 +116,7 @@ class PetController {
 				return Mono.just(VIEWS_PETS_CREATE_OR_UPDATE_FORM);
 			}
 
-			return this.petService.save(o, pet)
+			return this.petService.savePet(o, pet)
 				.flatMap(savedPet -> exchange.getSession()
 					.doOnNext(session -> session.getAttributes().put("message", "New Pet has been Added"))
 					.then(Mono.just("redirect:/owners/{ownerId}")));
@@ -153,7 +153,7 @@ class PetController {
 				}
 			}
 
-			return this.petService.save(o, pet)
+			return this.petService.savePet(o, pet)
 				.flatMap(updatedPet -> exchange.getSession()
 					.doOnNext(session -> session.getAttributes().put("message", "Pet details has been edited"))
 					.then(Mono.just("redirect:/owners/{ownerId}")));

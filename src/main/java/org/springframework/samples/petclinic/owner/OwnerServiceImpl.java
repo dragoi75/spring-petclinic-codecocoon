@@ -36,28 +36,28 @@ public class OwnerServiceImpl implements ReactiveOwnerService {
 	}
 
 	@Override
-	public Flux<Owner> findByLastNameStartingWithReactive(@Nullable String lastName, Pageable pageable) {
+	public Flux<Owner> findByLastNameStartsWithReactive(@Nullable String lastName, Pageable pageable) {
 		return ownerRepository.findByLastNameStartingWith(lastName == null ? "" : lastName, pageable)
-			.flatMap(this::load);
+			.flatMap(this::loadOwner);
 	}
 
 	@Override
 	@Transactional
-	public Mono<Owner> save(Owner owner) {
+	public Mono<Owner> saveOwner(Owner owner) {
 		return ownerRepository.save(owner);
 	}
 
 	@Override
-	public Mono<Owner> findByIdReactive(Integer id) {
-		return ownerRepository.findById(id).flatMap(this::load);
+	public Mono<Owner> findReactiveById(Integer id) {
+		return ownerRepository.findById(id).flatMap(this::loadOwner);
 	}
 
-	private Flux<Pet> findPetsByOwnerIdReactive(Integer ownerId) {
-		return petService.findByOwnerId(ownerId);
+	private Flux<Pet> findPetsByOwnerIdAsync(Integer ownerId) {
+		return petService.findPetsByOwnerId(ownerId);
 	}
 
-	private Mono<Owner> load(Owner owner) {
-		return findPetsByOwnerIdReactive(owner.getId()).doOnNext(owner::addPet).then(Mono.just(owner));
+	private Mono<Owner> loadOwner(Owner owner) {
+		return findPetsByOwnerIdAsync(owner.getId()).doOnNext(owner::addToPets).then(Mono.just(owner));
 	}
 
 }

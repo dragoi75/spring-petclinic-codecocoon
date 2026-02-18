@@ -22,6 +22,6 @@ import reactor.core.publisher.Mono;
  */
 public interface VisitRepository {
 
-	Mono<Visit> save(Visit visit);
+	Mono<Visit> saveVisit(Visit visit);
 
 }

@@ -48,11 +48,11 @@ class VetController {
 	public Mono<String> showVetList(@RequestParam(defaultValue = "1") int page, Model model) {
 		// Here we are returning an object of type 'Vets' rather than a collection of Vet
 		// objects so it is simpler for Object-Xml mapping
-		Flux<Vet> vets = findPaginatedReactive(page);
-		return vets.collectList().map(listVets -> addPaginationModel(page, listVets, model));
+		Flux<Vet> vets = findAllPaginatedReactive(page);
+		return vets.collectList().map(listVets -> populatePaginationModel(page, listVets, model));
 	}
 
-	private String addPaginationModel(int page, List<Vet> listVets, Model model) {
+	private String populatePaginationModel(int page, List<Vet> listVets, Model model) {
 		model.addAttribute("currentPage", page);
 		// model.addAttribute("totalPages", paginated.getTotalPages());
 		// model.addAttribute("totalItems", paginated.getTotalElements());
@@ -60,9 +60,9 @@ class VetController {
 		return "vets/vetList";
 	}
 
-	private Flux<Vet> findPaginatedReactive(int page) {
+	private Flux<Vet> findAllPaginatedReactive(int page) {
 		Pageable pageable = PageRequest.of(page - 1, PAGE_SIZE);
-		return vetService.findAllPaginatedReactive(pageable);
+		return vetService.findAllPaginated(pageable);
 	}
 
 	@GetMapping({ "/vets" })

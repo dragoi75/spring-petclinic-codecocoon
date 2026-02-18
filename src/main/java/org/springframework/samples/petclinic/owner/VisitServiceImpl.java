@@ -31,7 +31,7 @@ public class VisitServiceImpl implements VisitRepository {
 
 	@Override
 	@Transactional
-	public Mono<Visit> save(Visit visit) {
+	public Mono<Visit> saveVisit(Visit visit) {
 		return visitRepository.save(visit);
 	}
 

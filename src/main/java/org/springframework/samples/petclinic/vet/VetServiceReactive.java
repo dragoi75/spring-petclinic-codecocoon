@@ -26,6 +26,6 @@ public interface VetServiceReactive {
 
 	Mono<Vets> getVetsAsListReactive();
 
-	Flux<Vet> findAllPaginatedReactive(Pageable pageable);
+	Flux<Vet> findAllPaginated(Pageable pageable);
 
 }

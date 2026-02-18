@@ -43,7 +43,7 @@ public class VetServiceImpl implements VetServiceReactive {
 
 	@Override
 	public Mono<Vets> getVetsAsListReactive() {
-		return vetRepository.findAll().flatMap(this::load).collectList().map(vetList -> {
+		return vetRepository.findAll().flatMap(this::loadSpecialtiesForVet).collectList().map(vetList -> {
 			Vets vets = new Vets();
 			vets.getVetList().addAll(vetList);
 			return vets;
@@ -51,11 +51,11 @@ public class VetServiceImpl implements VetServiceReactive {
 	}
 
 	@Override
-	public Flux<Vet> findAllPaginatedReactive(Pageable pageable) {
-		return vetRepository.findAllBy(pageable).flatMap(this::load);
+	public Flux<Vet> findAllPaginated(Pageable pageable) {
+		return vetRepository.findAllBy(pageable).flatMap(this::loadSpecialtiesForVet);
 	}
 
-	private Mono<Vet> load(Vet vet) {
+	private Mono<Vet> loadSpecialtiesForVet(Vet vet) {
 		if (!vet.getSpecialties().isEmpty())
 			return Mono.just(vet);
 
@@ -69,7 +69,7 @@ public class VetServiceImpl implements VetServiceReactive {
 			for (VetSpecialty vetSpecialty : vetSpecialties) {
 				Specialty specialty = specialtyMap.get(vetSpecialty.getSpecialtyId());
 				if (specialty != null) {
-					vet.addSpecialty(specialty);
+					vet.addToSpecialties(specialty);
 				}
 			}
 

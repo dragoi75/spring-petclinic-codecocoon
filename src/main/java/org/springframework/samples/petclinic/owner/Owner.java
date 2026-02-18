@@ -85,7 +85,7 @@ public class Owner extends Individual {
 		return this.pets;
 	}
 
-	public void addPet(Pet pet) {
+	public void addToPets(Pet pet) {
 		getPets().add(pet);
 	}
 

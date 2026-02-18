@@ -23,10 +23,10 @@ import reactor.core.publisher.Mono;
  */
 public interface PetManager {
 
-	Flux<Pet> findByOwnerId(Integer ownerId);
+	Flux<Pet> findPetsByOwnerId(Integer ownerId);
 
-	Mono<Pet> findByIdAndOwnerId(Integer id, Integer ownerId);
+	Mono<Pet> findPetByIdAndOwnerId(Integer id, Integer ownerId);
 
-	Mono<Pet> save(Owner owner, Pet pet);
+	Mono<Pet> savePet(Owner owner, Pet pet);
 
 }
