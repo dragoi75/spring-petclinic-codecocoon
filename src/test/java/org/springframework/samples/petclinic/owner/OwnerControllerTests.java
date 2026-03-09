@@ -82,7 +82,7 @@ class OwnerControllerTests {
 		max.setType(dog);
 		max.setName("Max");
 		max.setBirthDate(LocalDate.now());
-		george.addPet(max);
+		george.addPetIfNew(max);
 		max.setId(1);
 		return george;
 	}

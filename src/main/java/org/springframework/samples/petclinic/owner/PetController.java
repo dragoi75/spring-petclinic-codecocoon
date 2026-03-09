@@ -95,7 +95,7 @@ class PetController {
 	@GetMapping("/pets/new")
 	public String initCreationForm(Owner owner, ModelMap model) {
 		Pet pet = new Pet();
-		owner.addPet(pet);
+		owner.addPetIfNew(pet);
 		return VIEWS_PETS_CREATE_OR_UPDATE_FORM;
 	}
 
@@ -115,7 +115,7 @@ class PetController {
 			return VIEWS_PETS_CREATE_OR_UPDATE_FORM;
 		}
 
-		owner.addPet(pet);
+		owner.addPetIfNew(pet);
 		this.owners.save(owner);
 		redirectAttributes.addFlashAttribute("message", "New Pet has been Added");
 		return "redirect:/owners/{ownerId}";
@@ -149,7 +149,7 @@ class PetController {
 			return VIEWS_PETS_CREATE_OR_UPDATE_FORM;
 		}
 
-		updatePetDetails(owner, pet);
+		addOrUpdatePet(owner, pet);
 		redirectAttributes.addFlashAttribute("message", "Pet details has been edited");
 		return "redirect:/owners/{ownerId}";
 	}
@@ -159,7 +159,7 @@ class PetController {
 	 * @param owner The owner of the pet
 	 * @param pet The pet with updated details
 	 */
-	private void updatePetDetails(Owner owner, Pet pet) {
+	private void addOrUpdatePet(Owner owner, Pet pet) {
 		Pet existingPet = owner.getPet(pet.getId());
 		if (existingPet != null) {
 			// Update existing pet's properties
@@ -168,7 +168,7 @@ class PetController {
 			existingPet.setType(pet.getType());
 		}
 		else {
-			owner.addPet(pet);
+			owner.addPetIfNew(pet);
 		}
 		this.owners.save(owner);
 	}

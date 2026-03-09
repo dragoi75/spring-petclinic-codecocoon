@@ -166,7 +166,7 @@ class ClinicServiceTests {
 		Collection<PetType> types = this.types.findPetTypes();
 		pet.setType(EntityUtils.getById(types, PetType.class, 2));
 		pet.setBirthDate(LocalDate.now());
-		owner6.addPet(pet);
+		owner6.addPetIfNew(pet);
 		assertThat(owner6.getPets()).hasSize(found + 1);
 
 		this.owners.save(owner6);
@@ -224,7 +224,7 @@ class ClinicServiceTests {
 		Visit visit = new Visit();
 		visit.setDescription("test");
 
-		owner6.addVisit(pet7.getId(), visit);
+		owner6.addPetVisit(pet7.getId(), visit);
 		this.owners.save(owner6);
 
 		assertThat(pet7.getVisits()) //

@@ -74,8 +74,8 @@ class PetControllerTests {
 		Owner owner = new Owner();
 		Pet pet = new Pet();
 		Pet dog = new Pet();
-		owner.addPet(pet);
-		owner.addPet(dog);
+		owner.addPetIfNew(pet);
+		owner.addPetIfNew(dog);
 		pet.setId(TEST_PET_ID);
 		dog.setId(TEST_PET_ID + 1);
 		pet.setName("petty");
