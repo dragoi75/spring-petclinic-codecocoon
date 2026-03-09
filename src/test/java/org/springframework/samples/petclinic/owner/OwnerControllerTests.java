@@ -66,7 +66,7 @@ class OwnerControllerTests {
 	private MockMvc mockMvc;
 
 	@MockitoBean
-	private OwnerRepository owners;
+	private OwnerDao owners;
 
 	private Owner george() {
 		Owner george = new Owner();

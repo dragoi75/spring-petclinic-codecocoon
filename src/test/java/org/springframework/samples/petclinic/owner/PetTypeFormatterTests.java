@@ -43,7 +43,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class PetTypeFormatterTests {
 
 	@Mock
-	private PetTypeRepository types;
+	private PetTypeDao types;
 
 	private PetTypeFormatter petTypeFormatter;
 

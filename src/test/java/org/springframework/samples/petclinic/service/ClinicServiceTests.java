@@ -30,13 +30,13 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.samples.petclinic.owner.Owner;
-import org.springframework.samples.petclinic.owner.OwnerRepository;
-import org.springframework.samples.petclinic.owner.PetTypeRepository;
+import org.springframework.samples.petclinic.owner.OwnerDao;
+import org.springframework.samples.petclinic.owner.PetTypeDao;
 import org.springframework.samples.petclinic.owner.Pet;
 import org.springframework.samples.petclinic.owner.PetType;
 import org.springframework.samples.petclinic.owner.Visit;
 import org.springframework.samples.petclinic.vet.Vet;
-import org.springframework.samples.petclinic.vet.VetRepository;
+import org.springframework.samples.petclinic.vet.VeterinarianRepository;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -74,13 +74,13 @@ import org.springframework.transaction.annotation.Transactional;
 class ClinicServiceTests {
 
 	@Autowired
-	protected OwnerRepository owners;
+	protected OwnerDao owners;
 
 	@Autowired
-	protected PetTypeRepository types;
+	protected PetTypeDao types;
 
 	@Autowired
-	protected VetRepository vets;
+	protected VeterinarianRepository vets;
 
 	Pageable pageable;
 

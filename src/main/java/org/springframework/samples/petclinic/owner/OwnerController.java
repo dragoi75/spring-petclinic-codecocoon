@@ -48,9 +48,9 @@ class OwnerController {
 
 	private static final String VIEWS_OWNER_CREATE_OR_UPDATE_FORM = "owners/createOrUpdateOwnerForm";
 
-	private final OwnerRepository owners;
+	private final OwnerDao owners;
 
-	public OwnerController(OwnerRepository owners) {
+	public OwnerController(OwnerDao owners) {
 		this.owners = owners;
 	}
 
