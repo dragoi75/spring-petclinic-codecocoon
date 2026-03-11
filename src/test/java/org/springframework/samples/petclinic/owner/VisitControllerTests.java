@@ -53,7 +53,7 @@ class VisitControllerTests {
 	private MockMvc mockMvc;
 
 	@MockitoBean
-	private OwnerRepository owners;
+	private OwnerDao owners;
 
 	@BeforeEach
 	void init() {

@@ -35,9 +35,9 @@ import org.springframework.web.bind.annotation.ResponseBody;
 @Controller
 class VetController {
 
-	private final VetRepository vetRepository;
+	private final VetDao vetRepository;
 
-	public VetController(VetRepository vetRepository) {
+	public VetController(VetDao vetRepository) {
 		this.vetRepository = vetRepository;
 	}
 
