@@ -60,7 +60,7 @@ public class Vet extends Individual {
 		return getSpecialtiesInternal().size();
 	}
 
-	public void addSpecialty(Specialty specialty) {
+	public void addSpeciality(Specialty specialty) {
 		getSpecialtiesInternal().add(specialty);
 	}
 

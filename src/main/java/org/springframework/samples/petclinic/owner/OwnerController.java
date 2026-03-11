@@ -98,7 +98,7 @@ class OwnerController {
 		}
 
 		// find owners by last name
-		List<Owner> ownersResults = findPaginatedForOwnersLastName(page, owner.getLastName());
+		List<Owner> ownersResults = findOwnersByLastNamePaginated(page, owner.getLastName());
 		if (ownersResults.isEmpty()) {
 			// no owners found
 			result.rejectValue("lastName", "notFound", "not found");
@@ -112,10 +112,10 @@ class OwnerController {
 		}
 
 		// multiple owners found
-		return addPaginationModel(page, model, ownersResults);
+		return populateOwnersListModel(page, model, ownersResults);
 	}
 
-	private String addPaginationModel(int page, Model model, List<Owner> listOwners) {
+	private String populateOwnersListModel(int page, Model model, List<Owner> listOwners) {
 		model.addAttribute("currentPage", page);
 		// model.addAttribute("totalPages", paginated.getTotalPages());
 		// model.addAttribute("totalItems", paginated.getTotalElements());
@@ -123,7 +123,7 @@ class OwnerController {
 		return "owners/ownersList";
 	}
 
-	private List<Owner> findPaginatedForOwnersLastName(int page, String lastname) {
+	private List<Owner> findOwnersByLastNamePaginated(int page, String lastname) {
 		int pageSize = 5;
 		Pageable pageable = PageRequest.of(page - 1, pageSize);
 		return owners.findByLastNameStartingWith(lastname, pageable).collectList().block();

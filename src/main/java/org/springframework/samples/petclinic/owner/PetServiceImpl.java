@@ -38,11 +38,11 @@ public class PetServiceImpl implements PetRepository {
 	}
 
 	@Override
-	public Flux<Pet> findByOwnerId(Integer ownerId) {
-		return petRepository.findByOwnerId(ownerId).flatMap(this::load);
+	public Flux<Pet> findAllByOwnerId(Integer ownerId) {
+		return petRepository.findByOwnerId(ownerId).flatMap(this::loadPetDetails);
 	}
 
-	private Mono<Pet> load(Pet pet) {
+	private Mono<Pet> loadPetDetails(Pet pet) {
 		// Load pet type if typeId is available
 		Mono<Pet> petWithType = Mono.just(pet);
 		if (pet.getTypeId() != null) {
@@ -65,7 +65,7 @@ public class PetServiceImpl implements PetRepository {
 
 	@Override
 	public Mono<Pet> findByIdAndOwnerId(Integer id, Integer ownerId) {
-		return petRepository.findByIdAndOwnerId(id, ownerId).flatMap(this::load);
+		return petRepository.findByIdAndOwnerId(id, ownerId).flatMap(this::loadPetDetails);
 	}
 
 	@Override

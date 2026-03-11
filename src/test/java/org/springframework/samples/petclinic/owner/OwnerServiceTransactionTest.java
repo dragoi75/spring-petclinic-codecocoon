@@ -35,8 +35,8 @@ public class OwnerServiceTransactionTest {
 
 	@Test
 	public void shouldStartTransaction() {
-		var owner = ownerService.findByIdReactive(1).block();
-		ownerService.save(owner).block();
+		var owner = ownerService.findReactiveById(1).block();
+		ownerService.saveOwner(owner).block();
 
 		assertEquals(3, transactionConfig.getCount());
 	}

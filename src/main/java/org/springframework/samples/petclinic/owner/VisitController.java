@@ -71,7 +71,7 @@ class VisitController {
 		model.put("owner", owner);
 
 		Visit visit = new Visit();
-		pet.addVisit(visit);
+		pet.addVisitForPet(visit);
 		return visit;
 	}
 
@@ -91,7 +91,7 @@ class VisitController {
 			return "pets/createOrUpdateVisitForm";
 		}
 
-		owner.addVisit(petId, visit);
+		owner.addVisitToPet(petId, visit);
 		this.owners.save(owner).block();
 		redirectAttributes.addFlashAttribute("message", "Your visit has been booked");
 		return "redirect:/owners/{ownerId}";

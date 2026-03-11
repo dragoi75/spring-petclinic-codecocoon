@@ -23,7 +23,7 @@ import reactor.core.publisher.Mono;
  */
 public interface PetRepository {
 
-	Flux<Pet> findByOwnerId(Integer ownerId);
+	Flux<Pet> findAllByOwnerId(Integer ownerId);
 
 	Mono<Pet> findByIdAndOwnerId(Integer id, Integer ownerId);
 

@@ -88,13 +88,13 @@ class ClinicServiceTests {
 
 	@Test
 	void shouldFindOwnersByLastName() {
-		this.ownerService.findByLastNameStartingWithReactive("Davis", pageable)
+		this.ownerService.findByLastNameStartingWith("Davis", pageable)
 			.collectList()
 			.as(StepVerifier::create)
 			.expectNextMatches(owners -> owners.size() == 2)
 			.verifyComplete();
 
-		this.ownerService.findByLastNameStartingWithReactive("Daviss", pageable)
+		this.ownerService.findByLastNameStartingWith("Daviss", pageable)
 			.collectList()
 			.as(StepVerifier::create)
 			.expectNextMatches(List::isEmpty)
@@ -103,7 +103,7 @@ class ClinicServiceTests {
 
 	@Test
 	void shouldFindSingleOwnerWithPet() {
-		this.ownerService.findByIdReactive(1)
+		this.ownerService.findReactiveById(1)
 			.as(StepVerifier::create)
 			.expectNextMatches(owner -> owner.getLastName().startsWith("Franklin") && owner.getPets().size() == 1
 					&& owner.getPets().get(0).getType() != null
@@ -115,12 +115,12 @@ class ClinicServiceTests {
 	@DirtiesContext
 	void shouldInsertOwner() {
 		// First, find existing owners with last name "Schultz"
-		this.ownerService.findByLastNameStartingWithReactive("Schultz", pageable)
+		this.ownerService.findByLastNameStartingWith("Schultz", pageable)
 			.collectList()
 			.flatMap(existingOwners -> {
 				int found = existingOwners.size();
 
-				// Create and save a new owner
+				// Create and saveOwner a new owner
 				Owner owner = new Owner();
 				owner.setFirstName("Sam");
 				owner.setLastName("Schultz");
@@ -128,14 +128,14 @@ class ClinicServiceTests {
 				owner.setCity("Wollongong");
 				owner.setTelephone("4444444444");
 
-				return this.ownerService.save(owner).flatMap(savedOwner -> {
+				return this.ownerService.saveOwner(owner).flatMap(savedOwner -> {
 					// Verify the ID is not zero
 					if (savedOwner.getId() == 0) {
 						return Mono.error(new AssertionError("Owner ID should not be zero"));
 					}
 
 					// Find owners again and verify count increased
-					return this.ownerService.findByLastNameStartingWithReactive("Schultz", pageable)
+					return this.ownerService.findByLastNameStartingWith("Schultz", pageable)
 						.collectList()
 						.flatMap(updatedOwners -> {
 							if (updatedOwners.size() != found + 1) {
@@ -154,12 +154,12 @@ class ClinicServiceTests {
 	@Test
 	@DirtiesContext
 	void shouldUpdateOwner() {
-		this.ownerService.findByIdReactive(1).flatMap(owner -> {
+		this.ownerService.findReactiveById(1).flatMap(owner -> {
 			String oldLastName = owner.getLastName();
 			String newLastName = oldLastName + "X";
 
 			owner.setLastName(newLastName);
-			return this.ownerService.save(owner).then(this.ownerService.findByIdReactive(1)).flatMap(updatedOwner -> {
+			return this.ownerService.saveOwner(owner).then(this.ownerService.findReactiveById(1)).flatMap(updatedOwner -> {
 				if (!updatedOwner.getLastName().equals(newLastName)) {
 					return Mono.just(new AssertionError(
 							"Expected last name to be " + newLastName + " but was " + updatedOwner.getLastName()));
@@ -188,7 +188,7 @@ class ClinicServiceTests {
 			pet.setType(EntityUtils.getById(types, PetType.class, 2));
 			pet.setBirthDate(LocalDate.now());
 
-			return petRepository.save(pet).then(this.ownerService.findByIdReactive(6).flatMap(owner6 -> {
+			return petRepository.save(pet).then(this.ownerService.findReactiveById(6).flatMap(owner6 -> {
 				Pet bowser = owner6.getPet("bowser");
 				if (bowser == null) {
 					return Mono.error(new AssertionError("Expected pet 'bowser' not found"));
@@ -210,7 +210,7 @@ class ClinicServiceTests {
 			String newName = oldName + "X";
 			pet7.setName(newName);
 
-			return petRepository.save(pet7).map(updatedPet -> this.ownerService.findByIdReactive(6).flatMap(owner6 -> {
+			return petRepository.save(pet7).map(updatedPet -> this.ownerService.findReactiveById(6).flatMap(owner6 -> {
 				Pet realPet = owner6.getPet(7);
 				if (realPet == null) {
 					return Mono.error(new AssertionError("Pet with ID 7 not found"));
@@ -228,7 +228,7 @@ class ClinicServiceTests {
 
 	@Test
 	void shouldFindVets() {
-		this.vetService.findAllPaginatedReactive(pageable)
+		this.vetService.findAllReactivePaginated(pageable)
 			.collectList()
 			.as(StepVerifier::create)
 			.expectNextMatches(vets -> {
@@ -243,13 +243,13 @@ class ClinicServiceTests {
 	@Test
 	@DirtiesContext
 	void shouldAddNewVisitForPet() {
-		// Create and save a visit first
+		// Create and saveOwner a visit first
 		Visit visit = new Visit();
 		visit.setPetId(7);
 		visit.setDescription("test");
 
 		// Save the visit first and then proceed with the test
-		this.visitService.save(visit).flatMap(savedVisit -> this.ownerService.findByIdReactive(6).flatMap(owner6 -> {
+		this.visitService.saveVisit(visit).flatMap(savedVisit -> this.ownerService.findReactiveById(6).flatMap(owner6 -> {
 			Pet pet7 = owner6.getPet(7);
 			if (pet7 == null) {
 				return Mono.error(new AssertionError("Pet with ID 7 not found"));
@@ -275,7 +275,7 @@ class ClinicServiceTests {
 
 	@Test
 	void shouldFindVisitsByPetId() {
-		this.ownerService.findByIdReactive(6).flatMap(owner6 -> {
+		this.ownerService.findReactiveById(6).flatMap(owner6 -> {
 			Pet pet7 = owner6.getPet(7);
 			if (pet7 == null) {
 				return Mono.error(new AssertionError("Pet with ID 7 not found"));

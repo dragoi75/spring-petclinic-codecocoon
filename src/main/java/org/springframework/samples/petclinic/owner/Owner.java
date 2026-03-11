@@ -85,7 +85,7 @@ public class Owner extends Individual {
 		return this.pets;
 	}
 
-	public void addPet(Pet pet) {
+	public void addNewPet(Pet pet) {
 		getPets().add(pet);
 	}
 
@@ -150,7 +150,7 @@ public class Owner extends Individual {
 	 * @param petId the identifier of the {@link Pet}, must not be {@literal null}.
 	 * @param visit the visit to add, must not be {@literal null}.
 	 */
-	public void addVisit(Integer petId, Visit visit) {
+	public void addVisitToPet(Integer petId, Visit visit) {
 		// Validate that the pet exists
 		Pet pet = getPet(petId);
 		Assert.notNull(pet, "Invalid Pet identifier!");

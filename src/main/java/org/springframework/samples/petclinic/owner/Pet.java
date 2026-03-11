@@ -92,7 +92,7 @@ public class Pet extends NamedObject {
 		return this.visits;
 	}
 
-	public void addVisit(Visit visit) {
+	public void addVisitForPet(Visit visit) {
 		// Set the petId on the visit
 		visit.setPetId(this.getId());
 		// Still add to transient collection for backward compatibility
