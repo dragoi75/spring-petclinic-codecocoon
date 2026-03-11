@@ -101,9 +101,10 @@ class PetController {
 
 	@PostMapping("/pets/new")
 	public String processCreationForm(Owner proprietor, @Valid Pet animal, BindingResult bindingErrors,
-									  RedirectAttributes flashAttributes) {
+			RedirectAttributes flashAttributes) {
 
-		if (StringUtils.hasText(animal.getName()) && animal.isNew() && proprietor.getPet(animal.getName(), true) != null)
+		if (StringUtils.hasText(animal.getName()) && animal.isNew()
+				&& proprietor.getPet(animal.getName(), true) != null)
 			bindingErrors.rejectValue("name", "duplicate", "already exists");
 
 		LocalDate today = LocalDate.now();
@@ -131,7 +132,7 @@ class PetController {
 
 	@PostMapping("/pets/{petId}/edit")
 	public String processUpdateForm(Owner proprietor, @Valid Pet animal, BindingResult bindingErrors,
-									RedirectAttributes flashAttributes) {
+			RedirectAttributes flashAttributes) {
 
 		String animalName = animal.getName();
 

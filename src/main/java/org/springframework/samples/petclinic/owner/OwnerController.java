@@ -73,7 +73,8 @@ class OwnerController {
 	}
 
 	@PostMapping("/owners/new")
-	public String processCreationForm(@Valid Owner proprietor, BindingResult binding, RedirectAttributes flashAttributes) {
+	public String processCreationForm(@Valid Owner proprietor, BindingResult binding,
+			RedirectAttributes flashAttributes) {
 		if (binding.hasErrors()) {
 			flashAttributes.addFlashAttribute("error", "There was an error in creating the owner.");
 			return VIEWS_ENTITY_CREATE_OR_UPDATE_FORM;
@@ -91,7 +92,7 @@ class OwnerController {
 
 	@GetMapping("/owners")
 	public String processFindForm(@RequestParam(defaultValue = "1") int index, Owner proprietor, BindingResult binding,
-								  Model viewData) {
+			Model viewData) {
 		// allow parameterless GET request for /owners to return all records
 		if (proprietor.getLastName() == null) {
 			proprietor.setLastName(""); // empty string signifies broadest possible search
@@ -135,8 +136,8 @@ class OwnerController {
 	}
 
 	@PostMapping("/owners/{ownerId}/edit")
-	public String processUpdateOwnerForm(@Valid Owner proprietor, BindingResult binding, @PathVariable("ownerId") int id,
-										 RedirectAttributes flashAttributes) {
+	public String processUpdateOwnerForm(@Valid Owner proprietor, BindingResult binding,
+			@PathVariable("ownerId") int id, RedirectAttributes flashAttributes) {
 		if (binding.hasErrors()) {
 			flashAttributes.addFlashAttribute("error", "There was an error in updating the owner.");
 			return VIEWS_ENTITY_CREATE_OR_UPDATE_FORM;

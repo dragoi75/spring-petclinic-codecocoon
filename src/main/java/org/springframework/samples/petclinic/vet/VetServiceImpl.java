@@ -35,7 +35,7 @@ public class VetServiceImpl implements ReactiveVetService {
 	private final SpecializationRepository specialtyRepository;
 
 	public VetServiceImpl(VeterinarianRepository vetRepository, VetSpecialtiesRepository vetSpecialtyRepository,
-						  SpecializationRepository specialtyRepository) {
+			SpecializationRepository specialtyRepository) {
 		this.vetRepository = vetRepository;
 		this.vetSpecialtyRepository = vetSpecialtyRepository;
 		this.specialtyRepository = specialtyRepository;

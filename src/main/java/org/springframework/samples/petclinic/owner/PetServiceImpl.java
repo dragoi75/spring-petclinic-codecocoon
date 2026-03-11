@@ -30,8 +30,7 @@ public class PetServiceImpl implements PetRepository {
 
 	private final VisitDao visitRepository;
 
-	public PetServiceImpl(PetOwnerRepository petRepository, PetTypeDao petTypeRepository,
-						  VisitDao visitRepository) {
+	public PetServiceImpl(PetOwnerRepository petRepository, PetTypeDao petTypeRepository, VisitDao visitRepository) {
 		this.petRepository = petRepository;
 		this.petTypeRepository = petTypeRepository;
 		this.visitRepository = visitRepository;
@@ -55,7 +54,7 @@ public class PetServiceImpl implements PetRepository {
 		// Load visits if pet has an ID
 		if (pet.getId() != null) {
 			return petWithType.flatMap(p -> visitRepository.findByPetId(p.getId()).collectList().map(visits -> {
-				visits.forEach(p::addVisit);
+				visits.forEach(p::addVisitForPet);
 				return p;
 			}).switchIfEmpty(Mono.just(p)));
 		}

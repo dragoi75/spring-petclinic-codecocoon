@@ -115,40 +115,35 @@ class ClinicServiceTests {
 	@DirtiesContext
 	void shouldInsertOwner() {
 		// First, find existing owners with last name "Schultz"
-		this.ownerService.findByLastNameStartingWith("Schultz", pageable)
-			.collectList()
-			.flatMap(existingOwners -> {
-				int found = existingOwners.size();
+		this.ownerService.findByLastNameStartingWith("Schultz", pageable).collectList().flatMap(existingOwners -> {
+			int found = existingOwners.size();
 
-				// Create and saveOwner a new owner
-				Owner owner = new Owner();
-				owner.setFirstName("Sam");
-				owner.setLastName("Schultz");
-				owner.setAddress("4, Evans Street");
-				owner.setCity("Wollongong");
-				owner.setTelephone("4444444444");
+			// Create and saveOwner a new owner
+			Owner owner = new Owner();
+			owner.setFirstName("Sam");
+			owner.setLastName("Schultz");
+			owner.setAddress("4, Evans Street");
+			owner.setCity("Wollongong");
+			owner.setTelephone("4444444444");
 
-				return this.ownerService.saveOwner(owner).flatMap(savedOwner -> {
-					// Verify the ID is not zero
-					if (savedOwner.getId() == 0) {
-						return Mono.error(new AssertionError("Owner ID should not be zero"));
-					}
+			return this.ownerService.saveOwner(owner).flatMap(savedOwner -> {
+				// Verify the ID is not zero
+				if (savedOwner.getId() == 0) {
+					return Mono.error(new AssertionError("Owner ID should not be zero"));
+				}
 
-					// Find owners again and verify count increased
-					return this.ownerService.findByLastNameStartingWith("Schultz", pageable)
-						.collectList()
-						.flatMap(updatedOwners -> {
-							if (updatedOwners.size() != found + 1) {
-								return Mono.just(new AssertionError(
-										"Expected " + (found + 1) + " owners, but found " + updatedOwners.size()));
-							}
-							return Mono.just(updatedOwners);
-						});
-				});
-			})
-			.as(StepVerifier::create)
-			.expectNextCount(1)
-			.verifyComplete();
+				// Find owners again and verify count increased
+				return this.ownerService.findByLastNameStartingWith("Schultz", pageable)
+					.collectList()
+					.flatMap(updatedOwners -> {
+						if (updatedOwners.size() != found + 1) {
+							return Mono.just(new AssertionError(
+									"Expected " + (found + 1) + " owners, but found " + updatedOwners.size()));
+						}
+						return Mono.just(updatedOwners);
+					});
+			});
+		}).as(StepVerifier::create).expectNextCount(1).verifyComplete();
 	}
 
 	@Test
@@ -159,13 +154,15 @@ class ClinicServiceTests {
 			String newLastName = oldLastName + "X";
 
 			owner.setLastName(newLastName);
-			return this.ownerService.saveOwner(owner).then(this.ownerService.findReactiveById(1)).flatMap(updatedOwner -> {
-				if (!updatedOwner.getLastName().equals(newLastName)) {
-					return Mono.just(new AssertionError(
-							"Expected last name to be " + newLastName + " but was " + updatedOwner.getLastName()));
-				}
-				return Mono.just(updatedOwner);
-			});
+			return this.ownerService.saveOwner(owner)
+				.then(this.ownerService.findReactiveById(1))
+				.flatMap(updatedOwner -> {
+					if (!updatedOwner.getLastName().equals(newLastName)) {
+						return Mono.just(new AssertionError(
+								"Expected last name to be " + newLastName + " but was " + updatedOwner.getLastName()));
+					}
+					return Mono.just(updatedOwner);
+				});
 		}).as(StepVerifier::create).expectNextCount(1).verifyComplete();
 	}
 
@@ -249,28 +246,32 @@ class ClinicServiceTests {
 		visit.setDescription("test");
 
 		// Save the visit first and then proceed with the test
-		this.visitService.saveVisit(visit).flatMap(savedVisit -> this.ownerService.findReactiveById(6).flatMap(owner6 -> {
-			Pet pet7 = owner6.getPet(7);
-			if (pet7 == null) {
-				return Mono.error(new AssertionError("Pet with ID 7 not found"));
-			}
+		this.visitService.saveVisit(visit)
+			.flatMap(savedVisit -> this.ownerService.findReactiveById(6).flatMap(owner6 -> {
+				Pet pet7 = owner6.getPet(7);
+				if (pet7 == null) {
+					return Mono.error(new AssertionError("Pet with ID 7 not found"));
+				}
 
-			if (pet7.getVisits().size() != 3) {
-				return Mono
-					.error(new AssertionError("Expected " + 3 + " visits, but found " + pet7.getVisits().size()));
-			}
+				if (pet7.getVisits().size() != 3) {
+					return Mono
+						.error(new AssertionError("Expected " + 3 + " visits, but found " + pet7.getVisits().size()));
+				}
 
-			if (pet7.getVisits().stream().anyMatch(v -> v.getId() == null)) {
-				return Mono.error(new AssertionError("Visit ID should not be null"));
-			}
+				if (pet7.getVisits().stream().anyMatch(v -> v.getId() == null)) {
+					return Mono.error(new AssertionError("Visit ID should not be null"));
+				}
 
-			if (pet7.getVisits().stream().noneMatch(v -> Objects.equals(v.getPetId(), visit.getPetId()))) {
-				return Mono
-					.error(new AssertionError("Expected visit with pet ID " + visit.getPetId() + " but found none"));
-			}
+				if (pet7.getVisits().stream().noneMatch(v -> Objects.equals(v.getPetId(), visit.getPetId()))) {
+					return Mono.error(
+							new AssertionError("Expected visit with pet ID " + visit.getPetId() + " but found none"));
+				}
 
-			return Mono.just(owner6);
-		})).as(StepVerifier::create).expectNextCount(1).verifyComplete();
+				return Mono.just(owner6);
+			}))
+			.as(StepVerifier::create)
+			.expectNextCount(1)
+			.verifyComplete();
 	}
 
 	@Test

@@ -60,8 +60,8 @@ class VisitController {
 	 * @return Pet
 	 */
 	@ModelAttribute("visit")
-	public Visit loadPetWithVisit(@PathVariable("ownerId") int ownerIdentifier, @PathVariable("petId") int petIdentifier,
-								  Map<String, Object> attributesMap) {
+	public Visit loadPetWithVisit(@PathVariable("ownerId") int ownerIdentifier,
+			@PathVariable("petId") int petIdentifier, Map<String, Object> attributesMap) {
 		Optional<Owner> ownerOpt = ownerRepository.findById(ownerIdentifier).blockOptional();
 		Owner proprietor = ownerOpt.orElseThrow(() -> new IllegalArgumentException(
 				"Owner not found with id: " + ownerIdentifier + ". Please ensure the ID is correct "));
@@ -85,8 +85,8 @@ class VisitController {
 	// Spring MVC calls method loadPetWithVisit(...) before processNewVisitForm is
 	// called
 	@PostMapping("/owners/{ownerId}/pets/{petId}/visits/new")
-	public String processNewVisitForm(@ModelAttribute Owner proprietor, @PathVariable int petIdentifier, @Valid Visit appointment,
-									  BindingResult bindingErrors, RedirectAttributes flashAttributes) {
+	public String processNewVisitForm(@ModelAttribute Owner proprietor, @PathVariable int petIdentifier,
+			@Valid Visit appointment, BindingResult bindingErrors, RedirectAttributes flashAttributes) {
 		if (bindingErrors.hasErrors()) {
 			return "pets/createOrUpdateVisitForm";
 		}
