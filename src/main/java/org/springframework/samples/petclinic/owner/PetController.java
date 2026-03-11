@@ -44,138 +44,138 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/owners/{ownerId}")
 class PetController {
 
-	private static final String VIEWS_PETS_CREATE_OR_UPDATE_FORM = "pets/createOrUpdatePetForm";
+	private static final String VIEWS_PET_MANAGE_FORM = "pets/createOrUpdatePetForm";
 
-	private final OwnerSearchRepository owners;
+	private final OwnerSearchRepository proprietorRepository;
 
-	private final PetTypeDao types;
+	private final PetTypeDao breedDao;
 
-	public PetController(OwnerSearchRepository owners, PetTypeDao types) {
-		this.owners = owners;
-		this.types = types;
+	public PetController(OwnerSearchRepository proprietorRepository, PetTypeDao breedDao) {
+		this.proprietorRepository = proprietorRepository;
+		this.breedDao = breedDao;
 	}
 
 	@ModelAttribute("types")
 	public Collection<PetType> populatePetTypes() {
-		return this.types.findAllByOrderByName().collectList().block();
+		return this.breedDao.findAllByOrderByName().collectList().block();
 	}
 
 	@ModelAttribute("owner")
-	public Owner findOwner(@PathVariable("ownerId") int ownerId) {
-		Optional<Owner> optionalOwner = this.owners.findById(ownerId).blockOptional();
-		Owner owner = optionalOwner.orElseThrow(() -> new IllegalArgumentException(
-				"Owner not found with id: " + ownerId + ". Please ensure the ID is correct "));
-		return owner;
+	public Owner findOwner(@PathVariable("ownerId") int proprietorId) {
+		Optional<Owner> maybeProprietor = this.proprietorRepository.findById(proprietorId).blockOptional();
+		Owner proprietor = maybeProprietor.orElseThrow(() -> new IllegalArgumentException(
+				"Owner not found with id: " + proprietorId + ". Please ensure the ID is correct "));
+		return proprietor;
 	}
 
 	@ModelAttribute("pet")
-	public Pet findPet(@PathVariable("ownerId") int ownerId,
-			@PathVariable(name = "petId", required = false) Integer petId) {
+	public Pet findPet(@PathVariable("ownerId") int proprietorId,
+			@PathVariable(name = "petId", required = false) Integer animalId) {
 
-		if (petId == null) {
+		if (animalId == null) {
 			return new Pet();
 		}
 
-		Optional<Owner> optionalOwner = this.owners.findById(ownerId).blockOptional();
-		Owner owner = optionalOwner.orElseThrow(() -> new IllegalArgumentException(
-				"Owner not found with id: " + ownerId + ". Please ensure the ID is correct "));
-		return owner.getPet(petId);
+		Optional<Owner> maybeProprietor = this.proprietorRepository.findById(proprietorId).blockOptional();
+		Owner proprietor = maybeProprietor.orElseThrow(() -> new IllegalArgumentException(
+				"Owner not found with id: " + proprietorId + ". Please ensure the ID is correct "));
+		return proprietor.getPet(animalId);
 	}
 
 	@InitBinder("owner")
-	public void initOwnerBinder(WebDataBinder dataBinder) {
-		dataBinder.setDisallowedFields("id");
+	public void initOwnerBinder(WebDataBinder binderAdapter) {
+		binderAdapter.setDisallowedFields("id");
 	}
 
 	@InitBinder("pet")
-	public void initPetBinder(WebDataBinder dataBinder) {
-		dataBinder.setValidator(new PetValidatorImpl());
+	public void initPetBinder(WebDataBinder binderAdapter) {
+		binderAdapter.setValidator(new PetValidatorImpl());
 	}
 
 	@GetMapping("/pets/new")
-	public String initCreationForm(Owner owner, ModelMap model) {
-		Pet pet = new Pet();
-		owner.addNewPet(pet);
-		return VIEWS_PETS_CREATE_OR_UPDATE_FORM;
+	public String initCreationForm(Owner proprietor, ModelMap viewState) {
+		Pet animal = new Pet();
+		proprietor.addNewPet(animal);
+		return VIEWS_PET_MANAGE_FORM;
 	}
 
 	@PostMapping("/pets/new")
-	public String processCreationForm(Owner owner, @Valid Pet pet, BindingResult result,
-			RedirectAttributes redirectAttributes) {
+	public String processCreationForm(Owner proprietor, @Valid Pet animal, BindingResult bindingErrors,
+									  RedirectAttributes flashAttributes) {
 
-		if (StringUtils.hasText(pet.getName()) && pet.isNew() && owner.getPet(pet.getName(), true) != null)
-			result.rejectValue("name", "duplicate", "already exists");
+		if (StringUtils.hasText(animal.getName()) && animal.isNew() && proprietor.getPet(animal.getName(), true) != null)
+			bindingErrors.rejectValue("name", "duplicate", "already exists");
 
-		LocalDate currentDate = LocalDate.now();
-		if (pet.getBirthDate() != null && pet.getBirthDate().isAfter(currentDate)) {
-			result.rejectValue("birthDate", "typeMismatch.birthDate");
+		LocalDate today = LocalDate.now();
+		if (animal.getBirthDate() != null && animal.getBirthDate().isAfter(today)) {
+			bindingErrors.rejectValue("birthDate", "typeMismatch.birthDate");
 		}
 
-		if (result.hasErrors()) {
-			return VIEWS_PETS_CREATE_OR_UPDATE_FORM;
+		if (bindingErrors.hasErrors()) {
+			return VIEWS_PET_MANAGE_FORM;
 		}
 
-		owner.addNewPet(pet);
-		var saveMono = this.owners.save(owner);
-		if (saveMono != null) {
-			saveMono.block();
+		proprietor.addNewPet(animal);
+		var savePublisher = this.proprietorRepository.save(proprietor);
+		if (savePublisher != null) {
+			savePublisher.block();
 		}
-		redirectAttributes.addFlashAttribute("message", "New Pet has been Added");
+		flashAttributes.addFlashAttribute("message", "New Pet has been Added");
 		return "redirect:/owners/{ownerId}";
 	}
 
 	@GetMapping("/pets/{petId}/edit")
 	public String initUpdateForm() {
-		return VIEWS_PETS_CREATE_OR_UPDATE_FORM;
+		return VIEWS_PET_MANAGE_FORM;
 	}
 
 	@PostMapping("/pets/{petId}/edit")
-	public String processUpdateForm(Owner owner, @Valid Pet pet, BindingResult result,
-			RedirectAttributes redirectAttributes) {
+	public String processUpdateForm(Owner proprietor, @Valid Pet animal, BindingResult bindingErrors,
+									RedirectAttributes flashAttributes) {
 
-		String petName = pet.getName();
+		String animalName = animal.getName();
 
 		// checking if the pet name already exists for the owner
-		if (StringUtils.hasText(petName)) {
-			Pet existingPet = owner.getPet(petName, false);
-			if (existingPet != null && !existingPet.getId().equals(pet.getId())) {
-				result.rejectValue("name", "duplicate", "already exists");
+		if (StringUtils.hasText(animalName)) {
+			Pet currentAnimal = proprietor.getPet(animalName, false);
+			if (currentAnimal != null && !currentAnimal.getId().equals(animal.getId())) {
+				bindingErrors.rejectValue("name", "duplicate", "already exists");
 			}
 		}
 
-		LocalDate currentDate = LocalDate.now();
-		if (pet.getBirthDate() != null && pet.getBirthDate().isAfter(currentDate)) {
-			result.rejectValue("birthDate", "typeMismatch.birthDate");
+		LocalDate today = LocalDate.now();
+		if (animal.getBirthDate() != null && animal.getBirthDate().isAfter(today)) {
+			bindingErrors.rejectValue("birthDate", "typeMismatch.birthDate");
 		}
 
-		if (result.hasErrors()) {
-			return VIEWS_PETS_CREATE_OR_UPDATE_FORM;
+		if (bindingErrors.hasErrors()) {
+			return VIEWS_PET_MANAGE_FORM;
 		}
 
-		updatePetInfo(owner, pet);
-		redirectAttributes.addFlashAttribute("message", "Pet details has been edited");
+		updatePetInfo(proprietor, animal);
+		flashAttributes.addFlashAttribute("message", "Pet details has been edited");
 		return "redirect:/owners/{ownerId}";
 	}
 
 	/**
 	 * Updates the pet details if it exists or adds a new pet to the owner.
-	 * @param owner The owner of the pet
-	 * @param pet The pet with updated details
+	 * @param proprietor The owner of the pet
+	 * @param animal The pet with updated details
 	 */
-	private void updatePetInfo(Owner owner, Pet pet) {
-		Pet existingPet = owner.getPet(pet.getId());
-		if (existingPet != null) {
+	private void updatePetInfo(Owner proprietor, Pet animal) {
+		Pet currentAnimal = proprietor.getPet(animal.getId());
+		if (currentAnimal != null) {
 			// Update existing pet's properties
-			existingPet.setName(pet.getName());
-			existingPet.setBirthDate(pet.getBirthDate());
-			existingPet.setType(pet.getType());
+			currentAnimal.setName(animal.getName());
+			currentAnimal.setBirthDate(animal.getBirthDate());
+			currentAnimal.setType(animal.getType());
 		}
 		else {
-			owner.addNewPet(pet);
+			proprietor.addNewPet(animal);
 		}
-		var saveMono = this.owners.save(owner);
-		if (saveMono != null) {
-			saveMono.block();
+		var savePublisher = this.proprietorRepository.save(proprietor);
+		if (savePublisher != null) {
+			savePublisher.block();
 		}
 	}
 
