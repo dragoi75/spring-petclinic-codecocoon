@@ -23,8 +23,8 @@ import java.util.stream.Collectors;
 
 import org.springframework.data.annotation.Transient;
 import org.springframework.data.relational.core.mapping.Table;
-import org.springframework.samples.petclinic.model.NamedEntity;
-import org.springframework.samples.petclinic.model.Person;
+import org.springframework.samples.petclinic.model.NamedObject;
+import org.springframework.samples.petclinic.model.Individual;
 
 import jakarta.xml.bind.annotation.XmlElement;
 
@@ -37,7 +37,7 @@ import jakarta.xml.bind.annotation.XmlElement;
  * @author Arjen Poutsma
  */
 @Table("vets")
-public class Vet extends Person {
+public class Vet extends Individual {
 
 	@Transient
 	private Set<Specialty> specialties;
@@ -52,7 +52,7 @@ public class Vet extends Person {
 	@XmlElement
 	public List<Specialty> getSpecialties() {
 		return getSpecialtiesInternal().stream()
-			.sorted(Comparator.comparing(NamedEntity::getName))
+			.sorted(Comparator.comparing(NamedObject::getName))
 			.collect(Collectors.toList());
 	}
 

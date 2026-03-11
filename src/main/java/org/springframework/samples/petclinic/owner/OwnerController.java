@@ -18,7 +18,6 @@ package org.springframework.samples.petclinic.owner;
 import java.util.List;
 import java.util.Optional;
 
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Controller;
@@ -48,9 +47,9 @@ class OwnerController {
 
 	private static final String VIEWS_OWNER_CREATE_OR_UPDATE_FORM = "owners/createOrUpdateOwnerForm";
 
-	private final OwnerRepository owners;
+	private final OwnerSearchRepository owners;
 
-	public OwnerController(OwnerRepository owners) {
+	public OwnerController(OwnerSearchRepository owners) {
 		this.owners = owners;
 	}
 

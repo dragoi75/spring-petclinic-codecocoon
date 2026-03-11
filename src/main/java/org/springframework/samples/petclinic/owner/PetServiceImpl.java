@@ -22,16 +22,16 @@ import reactor.core.publisher.Mono;
 
 @Service
 @Transactional(readOnly = true)
-public class PetServiceImpl implements PetService {
+public class PetServiceImpl implements PetRepository {
 
-	private final PetRepository petRepository;
+	private final PetOwnerRepository petRepository;
 
-	private final PetTypeRepository petTypeRepository;
+	private final PetTypeDao petTypeRepository;
 
-	private final VisitRepository visitRepository;
+	private final VisitDao visitRepository;
 
-	public PetServiceImpl(PetRepository petRepository, PetTypeRepository petTypeRepository,
-			VisitRepository visitRepository) {
+	public PetServiceImpl(PetOwnerRepository petRepository, PetTypeDao petTypeRepository,
+						  VisitDao visitRepository) {
 		this.petRepository = petRepository;
 		this.petTypeRepository = petTypeRepository;
 		this.visitRepository = visitRepository;

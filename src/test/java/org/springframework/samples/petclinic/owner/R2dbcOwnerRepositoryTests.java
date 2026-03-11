@@ -25,7 +25,7 @@ import reactor.test.StepVerifier;
 class R2dbcOwnerRepositoryTests {
 
 	@Autowired
-	private OwnerRepository ownerRepository;
+	private OwnerSearchRepository ownerRepository;
 
 	@Test
 	void shouldFindOwnersByLastName() {

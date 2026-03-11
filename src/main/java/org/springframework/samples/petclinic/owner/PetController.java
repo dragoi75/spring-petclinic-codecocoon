@@ -46,11 +46,11 @@ class PetController {
 
 	private static final String VIEWS_PETS_CREATE_OR_UPDATE_FORM = "pets/createOrUpdatePetForm";
 
-	private final OwnerRepository owners;
+	private final OwnerSearchRepository owners;
 
-	private final PetTypeRepository types;
+	private final PetTypeDao types;
 
-	public PetController(OwnerRepository owners, PetTypeRepository types) {
+	public PetController(OwnerSearchRepository owners, PetTypeDao types) {
 		this.owners = owners;
 		this.types = types;
 	}
@@ -89,7 +89,7 @@ class PetController {
 
 	@InitBinder("pet")
 	public void initPetBinder(WebDataBinder dataBinder) {
-		dataBinder.setValidator(new PetValidator());
+		dataBinder.setValidator(new PetValidatorImpl());
 	}
 
 	@GetMapping("/pets/new")

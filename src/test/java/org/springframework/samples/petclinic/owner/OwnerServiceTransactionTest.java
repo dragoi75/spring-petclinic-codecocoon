@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class OwnerServiceTransactionTest {
 
 	@Autowired
-	OwnerService ownerService;
+	OwnerReactiveService ownerService;
 
 	@Autowired
 	TestTransactionConfig transactionConfig;

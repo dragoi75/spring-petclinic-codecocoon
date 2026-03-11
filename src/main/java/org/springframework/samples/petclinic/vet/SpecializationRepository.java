@@ -16,14 +16,7 @@
 package org.springframework.samples.petclinic.vet;
 
 import org.springframework.data.r2dbc.repository.R2dbcRepository;
-import reactor.core.publisher.Flux;
 
-/**
- * Repository interface for {@link VetSpecialty} entities. Handles the many-to-many
- * relationship between Vet and Specialty.
- */
-public interface VetSpecialtyRepository extends R2dbcRepository<VetSpecialty, Integer> {
-
-	Flux<VetSpecialty> findAllByVetId(Integer vetId);
+public interface SpecializationRepository extends R2dbcRepository<Specialty, Integer> {
 
 }

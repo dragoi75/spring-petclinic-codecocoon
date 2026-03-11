@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Objects;
 
 import org.springframework.samples.petclinic.owner.*;
+import org.springframework.samples.petclinic.vet.ReactiveVetService;
 import org.springframework.test.annotation.DirtiesContext;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
@@ -33,7 +34,6 @@ import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabas
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.samples.petclinic.vet.Vet;
-import org.springframework.samples.petclinic.vet.VetService;
 
 /**
  * Integration test of the Service and the Repository layer.
@@ -70,21 +70,21 @@ import org.springframework.samples.petclinic.vet.VetService;
 class ClinicServiceTests {
 
 	@Autowired
-	protected OwnerService ownerService;
+	protected OwnerReactiveService ownerService;
 
 	@Autowired
-	protected PetTypeRepository types;
+	protected PetTypeDao types;
 
 	@Autowired
-	protected VetService vetService;
+	protected ReactiveVetService vetService;
 
 	@Autowired
-	protected VisitService visitService;
+	protected VisitPersistenceService visitService;
 
 	Pageable pageable;
 
 	@Autowired
-	private PetRepository petRepository;
+	private PetOwnerRepository petRepository;
 
 	@Test
 	void shouldFindOwnersByLastName() {

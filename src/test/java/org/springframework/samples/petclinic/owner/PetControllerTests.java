@@ -60,10 +60,10 @@ class PetControllerTests {
 	private MockMvc mockMvc;
 
 	@MockitoBean
-	private OwnerRepository owners;
+	private OwnerSearchRepository owners;
 
 	@MockitoBean
-	private PetTypeRepository types;
+	private PetTypeDao types;
 
 	@BeforeEach
 	void setup() {

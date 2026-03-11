@@ -17,7 +17,6 @@ package org.springframework.samples.petclinic.vet;
 
 import java.util.List;
 
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Controller;
@@ -35,9 +34,9 @@ import org.springframework.web.bind.annotation.ResponseBody;
 @Controller
 class VetController {
 
-	private final VetRepository vetRepository;
+	private final VeterinarianRepository vetRepository;
 
-	public VetController(VetRepository vetRepository) {
+	public VetController(VeterinarianRepository vetRepository) {
 		this.vetRepository = vetRepository;
 	}
 

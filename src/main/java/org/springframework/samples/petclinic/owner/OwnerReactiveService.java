@@ -13,10 +13,22 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.springframework.samples.petclinic.vet;
+package org.springframework.samples.petclinic.owner;
 
-import org.springframework.data.r2dbc.repository.R2dbcRepository;
+import jakarta.annotation.Nullable;
+import org.springframework.data.domain.Pageable;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
-public interface SpecialtyRepository extends R2dbcRepository<Specialty, Integer> {
+/**
+ * Service for {@link Owner} domain objects.
+ */
+public interface OwnerReactiveService {
+
+	Flux<Owner> findByLastNameStartingWithReactive(@Nullable String lastName, Pageable pageable);
+
+	Mono<Owner> save(Owner owner);
+
+	Mono<Owner> findByIdReactive(Integer id);
 
 }

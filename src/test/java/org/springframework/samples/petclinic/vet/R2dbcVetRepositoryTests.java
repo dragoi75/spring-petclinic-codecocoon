@@ -28,7 +28,7 @@ import java.util.stream.Collectors;
 class R2dbcVetRepositoryTests {
 
 	@Autowired
-	private VetRepository vetRepository;
+	private VeterinarianRepository vetRepository;
 
 	@Test
 	void shouldFindAllVets() {

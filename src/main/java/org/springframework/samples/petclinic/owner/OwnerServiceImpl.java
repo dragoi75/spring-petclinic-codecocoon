@@ -24,13 +24,13 @@ import reactor.core.publisher.Mono;
 
 @Service
 @Transactional(readOnly = true)
-public class OwnerServiceImpl implements OwnerService {
+public class OwnerServiceImpl implements OwnerReactiveService {
 
-	private final OwnerRepository ownerRepository;
+	private final OwnerSearchRepository ownerRepository;
 
-	private final PetService petService;
+	private final PetRepository petService;
 
-	public OwnerServiceImpl(OwnerRepository ownerRepository, PetService petService) {
+	public OwnerServiceImpl(OwnerSearchRepository ownerRepository, PetRepository petService) {
 		this.ownerRepository = ownerRepository;
 		this.petService = petService;
 	}

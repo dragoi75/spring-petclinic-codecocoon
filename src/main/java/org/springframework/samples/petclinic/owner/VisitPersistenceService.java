@@ -15,11 +15,13 @@
  */
 package org.springframework.samples.petclinic.owner;
 
-import org.springframework.data.r2dbc.repository.R2dbcRepository;
-import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
-public interface VisitRepository extends R2dbcRepository<Visit, Integer> {
+/**
+ * Service for {@link Visit} domain objects.
+ */
+public interface VisitPersistenceService {
 
-	Flux<Visit> findByPetId(Integer petId);
+	Mono<Visit> save(Visit visit);
 
 }

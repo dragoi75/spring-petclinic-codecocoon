@@ -21,11 +21,11 @@ import reactor.core.publisher.Mono;
 
 @Service
 @Transactional(readOnly = true)
-public class VisitServiceImpl implements VisitService {
+public class VisitServiceImpl implements VisitPersistenceService {
 
-	private final VisitRepository visitRepository;
+	private final VisitDao visitRepository;
 
-	public VisitServiceImpl(VisitRepository visitRepository) {
+	public VisitServiceImpl(VisitDao visitRepository) {
 		this.visitRepository = visitRepository;
 	}
 

@@ -16,12 +16,12 @@
 package org.springframework.samples.petclinic.owner;
 
 import org.springframework.data.relational.core.mapping.Table;
-import org.springframework.samples.petclinic.model.NamedEntity;
+import org.springframework.samples.petclinic.model.NamedObject;
 
 /**
  * @author Juergen Hoeller Can be Cat, Dog, Hamster...
  */
 @Table("types")
-public class PetType extends NamedEntity {
+public class PetType extends NamedObject {
 
 }

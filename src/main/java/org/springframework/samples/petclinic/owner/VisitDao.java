@@ -15,20 +15,11 @@
  */
 package org.springframework.samples.petclinic.owner;
 
-import jakarta.annotation.Nullable;
-import org.springframework.data.domain.Pageable;
+import org.springframework.data.r2dbc.repository.R2dbcRepository;
 import reactor.core.publisher.Flux;
-import reactor.core.publisher.Mono;
 
-/**
- * Service for {@link Owner} domain objects.
- */
-public interface OwnerService {
+public interface VisitDao extends R2dbcRepository<Visit, Integer> {
 
-	Flux<Owner> findByLastNameStartingWithReactive(@Nullable String lastName, Pageable pageable);
-
-	Mono<Owner> save(Owner owner);
-
-	Mono<Owner> findByIdReactive(Integer id);
+	Flux<Visit> findByPetId(Integer petId);
 
 }

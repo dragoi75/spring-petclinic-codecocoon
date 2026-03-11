@@ -13,15 +13,17 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.springframework.samples.petclinic.owner;
+package org.springframework.samples.petclinic.vet;
 
-import reactor.core.publisher.Mono;
+import org.springframework.data.r2dbc.repository.R2dbcRepository;
+import reactor.core.publisher.Flux;
 
 /**
- * Service for {@link Visit} domain objects.
+ * Repository interface for {@link VetSpecialty} entities. Handles the many-to-many
+ * relationship between Vet and Specialty.
  */
-public interface VisitService {
+public interface VetSpecialtiesRepository extends R2dbcRepository<VetSpecialty, Integer> {
 
-	Mono<Visit> save(Visit visit);
+	Flux<VetSpecialty> findAllByVetId(Integer vetId);
 
 }

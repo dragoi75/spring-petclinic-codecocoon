@@ -13,16 +13,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.springframework.samples.petclinic.vet;
+package org.springframework.samples.petclinic.owner;
 
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.r2dbc.repository.Query;
 import org.springframework.data.r2dbc.repository.R2dbcRepository;
 import reactor.core.publisher.Flux;
 
 /**
- * Repository class for <code>Vet</code> domain objects All method names are compliant
+ * Repository class for <code>Owner</code> domain objects. All method names are compliant
  * with Spring Data naming conventions so this interface can easily be extended for Spring
  * Data. See:
  * https://docs.spring.io/spring-data/r2dbc/docs/current/reference/html/#repositories
@@ -31,22 +29,17 @@ import reactor.core.publisher.Flux;
  * @author Juergen Hoeller
  * @author Sam Brannen
  * @author Michael Isvy
+ * @author Wick Dynex
  */
-public interface VetRepository extends R2dbcRepository<Vet, Integer> {
+public interface OwnerSearchRepository extends R2dbcRepository<Owner, Integer> {
 
 	/**
-	 * Retrieve all <code>Vet</code>s from the data store.
-	 * @return a <code>Flux</code> of <code>Vet</code>s
+	 * Retrieve {@link Owner}s from the data store by last name, returning all owners
+	 * whose last name <i>starts</i> with the given name.
+	 * @param lastName Value to search for
+	 * @param pageable Pagination information
+	 * @return a Flux of matching {@link Owner}s (or an empty Flux if none found)
 	 */
-	@Cacheable("vets")
-	Flux<Vet> findAll();
-
-	/**
-	 * Retrieve all <code>Vet</code>s from data store with pagination
-	 * @param pageable pagination information
-	 * @return a <code>Flux</code> of <code>Vet</code>s
-	 */
-	@Cacheable("vets")
-	Flux<Vet> findAllBy(Pageable pageable);
+	Flux<Owner> findByLastNameStartingWith(String lastName, Pageable pageable);
 
 }

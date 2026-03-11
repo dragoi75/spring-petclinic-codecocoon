@@ -16,7 +16,7 @@
 package org.springframework.samples.petclinic.vet;
 
 import org.springframework.data.relational.core.mapping.Table;
-import org.springframework.samples.petclinic.model.NamedEntity;
+import org.springframework.samples.petclinic.model.NamedObject;
 
 /**
  * Models a {@link Vet Vet's} specialty (for example, dentistry).
@@ -24,6 +24,6 @@ import org.springframework.samples.petclinic.model.NamedEntity;
  * @author Juergen Hoeller
  */
 @Table("specialties")
-public class Specialty extends NamedEntity {
+public class Specialty extends NamedObject {
 
 }

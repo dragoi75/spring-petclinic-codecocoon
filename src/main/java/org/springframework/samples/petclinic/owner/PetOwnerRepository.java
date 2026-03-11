@@ -13,19 +13,27 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.springframework.samples.petclinic.vet;
+package org.springframework.samples.petclinic.owner;
 
-import org.springframework.data.domain.Pageable;
+import org.springframework.data.r2dbc.repository.R2dbcRepository;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 /**
- * Service for {@link Vet} domain objects.
+ * Repository class for <code>Pet</code> domain objects. All method names are compliant
+ * with Spring Data naming conventions so this interface can easily be extended for Spring
+ * Data. See:
+ * https://docs.spring.io/spring-data/r2dbc/docs/current/reference/html/#repositories
  */
-public interface VetService {
+public interface PetOwnerRepository extends R2dbcRepository<Pet, Integer> {
 
-	Mono<Vets> getVetsAsListReactive();
+	/**
+	 * Find all pets for an owner.
+	 * @param ownerId the owner id
+	 * @return a Flux of Pet objects
+	 */
+	Flux<Pet> findByOwnerId(Integer ownerId);
 
-	Flux<Vet> findAllPaginatedReactive(Pageable pageable);
+	Mono<Pet> findByIdAndOwnerId(Integer id, Integer ownerId);
 
 }

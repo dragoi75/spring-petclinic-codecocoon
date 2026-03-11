@@ -41,9 +41,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 class VisitController {
 
-	private final OwnerRepository owners;
+	private final OwnerSearchRepository owners;
 
-	public VisitController(OwnerRepository owners) {
+	public VisitController(OwnerSearchRepository owners) {
 		this.owners = owners;
 	}
 
