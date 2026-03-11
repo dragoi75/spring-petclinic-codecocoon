@@ -38,8 +38,8 @@ public class NamedEntity extends BaseEntity {
 		return this.name;
 	}
 
-	public void setName(String name) {
-		this.name = name;
+	public void setName(String label) {
+		this.name = label;
 	}
 
 	@Override
