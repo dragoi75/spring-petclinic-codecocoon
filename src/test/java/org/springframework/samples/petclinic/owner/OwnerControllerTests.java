@@ -66,7 +66,7 @@ class OwnerControllerTests {
 	private MockMvc mockMvc;
 
 	@MockitoBean
-	private OwnerRepository owners;
+	private OwnerDao owners;
 
 	private Owner george() {
 		Owner george = new Owner();
@@ -82,7 +82,7 @@ class OwnerControllerTests {
 		max.setType(dog);
 		max.setName("Max");
 		max.setBirthDate(LocalDate.now());
-		george.addPet(max);
+		george.addNewPet(max);
 		max.setId(1);
 		return george;
 	}

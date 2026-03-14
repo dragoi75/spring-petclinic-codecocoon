@@ -49,7 +49,7 @@ class VetControllerTests {
 	private MockMvc mockMvc;
 
 	@MockitoBean
-	private VetRepository vets;
+	private VeterinarianRepository vets;
 
 	private Vet james() {
 		Vet james = new Vet();
@@ -67,7 +67,7 @@ class VetControllerTests {
 		Specialty radiology = new Specialty();
 		radiology.setId(1);
 		radiology.setName("radiology");
-		helen.addSpecialty(radiology);
+		helen.addSpeciality(radiology);
 		return helen;
 	}
 
