@@ -61,7 +61,7 @@ class VisitController {
 	 */
 	@ModelAttribute("visit")
 	public Visit loadPetWithVisit(@PathVariable("ownerId") int ownerKey, @PathVariable("petId") int petKey,
-								  Map<String, Object> attributesMap) {
+			Map<String, Object> attributesMap) {
 		Optional<Owner> maybeOwner = ownerDao.findById(ownerKey);
 		Owner currentOwner = maybeOwner.orElseThrow(() -> new IllegalArgumentException(
 				"Owner not found with id: " + ownerKey + ". Please ensure the ID is correct "));
@@ -85,8 +85,8 @@ class VisitController {
 	// Spring MVC calls method loadPetWithVisit(...) before processNewVisitForm is
 	// called
 	@PostMapping("/owners/{ownerId}/pets/{petId}/visits/new")
-	public String processNewVisitForm(@ModelAttribute Owner currentOwner, @PathVariable int petKey, @Valid Visit newAppointment,
-									  BindingResult bindingResult, RedirectAttributes redirectAttrs) {
+	public String processNewVisitForm(@ModelAttribute Owner currentOwner, @PathVariable("petId") int petKey,
+			@Valid Visit newAppointment, BindingResult bindingResult, RedirectAttributes redirectAttrs) {
 		if (bindingResult.hasErrors()) {
 			return "pets/createOrUpdateVisitForm";
 		}

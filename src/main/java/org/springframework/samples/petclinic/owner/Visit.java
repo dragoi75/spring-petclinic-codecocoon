@@ -40,6 +40,7 @@ public class Visit extends BaseEntity {
 	private LocalDate date;
 
 	@NotBlank
+	@Column(name = "description")
 	private String visitDetails;
 
 	/**
