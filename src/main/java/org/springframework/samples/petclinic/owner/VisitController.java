@@ -41,38 +41,38 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 class VisitController {
 
-	private final OwnerDao owners;
+	private final OwnerDao ownerDao;
 
-	public VisitController(OwnerDao owners) {
-		this.owners = owners;
+	public VisitController(OwnerDao ownerDao) {
+		this.ownerDao = ownerDao;
 	}
 
 	@InitBinder
-	public void setAllowedFields(WebDataBinder dataBinder) {
-		dataBinder.setDisallowedFields("id");
+	public void setAllowedFields(WebDataBinder binder) {
+		binder.setDisallowedFields("id");
 	}
 
 	/**
 	 * Called before each and every @RequestMapping annotated method. 2 goals: - Make sure
 	 * we always have fresh data - Since we do not use the session scope, make sure that
 	 * Pet object always has an id (Even though id is not part of the form fields)
-	 * @param petId
+	 * @param petKey
 	 * @return Pet
 	 */
 	@ModelAttribute("visit")
-	public Visit loadPetWithVisit(@PathVariable("ownerId") int ownerId, @PathVariable("petId") int petId,
-			Map<String, Object> model) {
-		Optional<Owner> optionalOwner = owners.findById(ownerId);
-		Owner owner = optionalOwner.orElseThrow(() -> new IllegalArgumentException(
-				"Owner not found with id: " + ownerId + ". Please ensure the ID is correct "));
+	public Visit loadPetWithVisit(@PathVariable("ownerId") int ownerKey, @PathVariable("petId") int petKey,
+								  Map<String, Object> attributesMap) {
+		Optional<Owner> maybeOwner = ownerDao.findById(ownerKey);
+		Owner currentOwner = maybeOwner.orElseThrow(() -> new IllegalArgumentException(
+				"Owner not found with id: " + ownerKey + ". Please ensure the ID is correct "));
 
-		Pet pet = owner.getPet(petId);
-		model.put("pet", pet);
-		model.put("owner", owner);
+		Pet selectedPet = currentOwner.getPet(petKey);
+		attributesMap.put("pet", selectedPet);
+		attributesMap.put("owner", currentOwner);
 
-		Visit visit = new Visit();
-		pet.addPetVisit(visit);
-		return visit;
+		Visit newAppointment = new Visit();
+		selectedPet.addPetVisit(newAppointment);
+		return newAppointment;
 	}
 
 	// Spring MVC calls method loadPetWithVisit(...) before initNewVisitForm is
@@ -85,15 +85,15 @@ class VisitController {
 	// Spring MVC calls method loadPetWithVisit(...) before processNewVisitForm is
 	// called
 	@PostMapping("/owners/{ownerId}/pets/{petId}/visits/new")
-	public String processNewVisitForm(@ModelAttribute Owner owner, @PathVariable int petId, @Valid Visit visit,
-			BindingResult result, RedirectAttributes redirectAttributes) {
-		if (result.hasErrors()) {
+	public String processNewVisitForm(@ModelAttribute Owner currentOwner, @PathVariable int petKey, @Valid Visit newAppointment,
+									  BindingResult bindingResult, RedirectAttributes redirectAttrs) {
+		if (bindingResult.hasErrors()) {
 			return "pets/createOrUpdateVisitForm";
 		}
 
-		owner.addVisitToPet(petId, visit);
-		this.owners.save(owner);
-		redirectAttributes.addFlashAttribute("message", "Your visit has been booked");
+		currentOwner.addVisitToPet(petKey, newAppointment);
+		this.ownerDao.save(currentOwner);
+		redirectAttrs.addFlashAttribute("message", "Your visit has been booked");
 		return "redirect:/owners/{ownerId}";
 	}
 

@@ -58,8 +58,8 @@ public class Pet extends NamedEntity {
 	@OrderBy("date ASC")
 	private final Set<Visit> visits = new LinkedHashSet<>();
 
-	public void setBirthDate(LocalDate birthDate) {
-		this.birthDate = birthDate;
+	public void setBirthDate(LocalDate dateOfBirth) {
+		this.birthDate = dateOfBirth;
 	}
 
 	public LocalDate getBirthDate() {
@@ -70,16 +70,16 @@ public class Pet extends NamedEntity {
 		return this.type;
 	}
 
-	public void setType(PetType type) {
-		this.type = type;
+	public void setType(PetType species) {
+		this.type = species;
 	}
 
 	public Collection<Visit> getVisits() {
 		return this.visits;
 	}
 
-	public void addPetVisit(Visit visit) {
-		getVisits().add(visit);
+	public void addPetVisit(Visit appointment) {
+		getVisits().add(appointment);
 	}
 
 }

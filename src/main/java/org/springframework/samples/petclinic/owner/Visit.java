@@ -40,7 +40,7 @@ public class Visit extends BaseEntity {
 	private LocalDate date;
 
 	@NotBlank
-	private String description;
+	private String visitDetails;
 
 	/**
 	 * Creates a new instance of Visit for the current date
@@ -53,16 +53,16 @@ public class Visit extends BaseEntity {
 		return this.date;
 	}
 
-	public void setDate(LocalDate date) {
-		this.date = date;
+	public void setDate(LocalDate visitDay) {
+		this.date = visitDay;
 	}
 
 	public String getDescription() {
-		return this.description;
+		return this.visitDetails;
 	}
 
-	public void setDescription(String description) {
-		this.description = description;
+	public void setDescription(String visitDetails) {
+		this.visitDetails = visitDetails;
 	}
 
 }
