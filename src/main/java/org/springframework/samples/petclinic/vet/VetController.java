@@ -17,7 +17,6 @@ package org.springframework.samples.petclinic.vet;
 
 import java.util.List;
 
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Controller;
@@ -35,9 +34,9 @@ import org.springframework.web.bind.annotation.ResponseBody;
 @Controller
 class VetController {
 
-	private final VetRepository vetRepository;
+	private final VeterinarianRepository vetRepository;
 
-	public VetController(VetRepository vetRepository) {
+	public VetController(VeterinarianRepository vetRepository) {
 		this.vetRepository = vetRepository;
 	}
 
@@ -46,12 +45,12 @@ class VetController {
 		// Here we are returning an object of type 'Vets' rather than a collection of Vet
 		// objects so it is simpler for Object-Xml mapping
 		Vets vets = new Vets();
-		List<Vet> paginated = findPaginated(page);
+		List<Vet> paginated = findPaginatedVets(page);
 		vets.getVetList().addAll(paginated);
-		return addPaginationModel(page, paginated, model);
+		return populatePaginationModel(page, paginated, model);
 	}
 
-	private String addPaginationModel(int page, List<Vet> listVets, Model model) {
+	private String populatePaginationModel(int page, List<Vet> listVets, Model model) {
 		model.addAttribute("currentPage", page);
 		// model.addAttribute("totalPages", paginated.getTotalPages());
 		// model.addAttribute("totalItems", paginated.getTotalElements());
@@ -59,7 +58,7 @@ class VetController {
 		return "vets/vetList";
 	}
 
-	private List<Vet> findPaginated(int page) {
+	private List<Vet> findPaginatedVets(int page) {
 		int pageSize = 5;
 		Pageable pageable = PageRequest.of(page - 1, pageSize);
 		return vetRepository.findAllBy(pageable).collectList().block();

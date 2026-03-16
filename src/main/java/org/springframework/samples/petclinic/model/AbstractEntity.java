@@ -15,38 +15,34 @@
  */
 package org.springframework.samples.petclinic.model;
 
+import java.io.Serializable;
+
+import org.springframework.data.annotation.Id;
 import org.springframework.data.relational.core.mapping.Column;
-import jakarta.validation.constraints.NotBlank;
 
 /**
- * Simple JavaBean domain object representing an person.
+ * Simple JavaBean domain object with an id property. Used as a base class for objects
+ * needing this property.
  *
  * @author Ken Krebs
+ * @author Juergen Hoeller
  */
-public class Person extends BaseEntity {
+public class AbstractEntity implements Serializable {
 
-	@Column("first_name")
-	@NotBlank
-	private String firstName;
+	@Id
+	@Column("id")
+	private Integer id;
 
-	@Column("last_name")
-	@NotBlank
-	private String lastName;
-
-	public String getFirstName() {
-		return this.firstName;
+	public Integer getId() {
+		return id;
 	}
 
-	public void setFirstName(String firstName) {
-		this.firstName = firstName;
+	public void setId(Integer id) {
+		this.id = id;
 	}
 
-	public String getLastName() {
-		return this.lastName;
-	}
-
-	public void setLastName(String lastName) {
-		this.lastName = lastName;
+	public boolean isNew() {
+		return this.id == null;
 	}
 
 }

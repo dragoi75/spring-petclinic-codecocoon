@@ -32,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Test class for {@link PetValidator}
+ * Test class for {@link PetVerifier}
  *
  * @author Wick Dynex
  */
@@ -40,7 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @DisabledInNativeImage
 public class PetValidatorTests {
 
-	private PetValidator petValidator;
+	private PetVerifier petValidator;
 
 	private Pet pet;
 
@@ -56,7 +56,7 @@ public class PetValidatorTests {
 
 	@BeforeEach
 	void setUp() {
-		petValidator = new PetValidator();
+		petValidator = new PetVerifier();
 		pet = new Pet();
 		petType = new PetType();
 		errors = new MapBindingResult(new HashMap<>(), "pet");

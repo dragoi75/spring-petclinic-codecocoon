@@ -24,7 +24,7 @@ import org.springframework.data.annotation.Transient;
 import org.springframework.data.relational.core.mapping.Column;
 import org.springframework.data.relational.core.mapping.Table;
 import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.samples.petclinic.model.NamedEntity;
+import org.springframework.samples.petclinic.model.NamedElement;
 
 /**
  * Simple business object representing a pet.
@@ -35,7 +35,7 @@ import org.springframework.samples.petclinic.model.NamedEntity;
  * @author Wick Dynex
  */
 @Table("pets")
-public class Pet extends NamedEntity {
+public class Pet extends NamedElement {
 
 	@Column("birth_date")
 	@DateTimeFormat(pattern = "yyyy-MM-dd")
@@ -92,7 +92,7 @@ public class Pet extends NamedEntity {
 		return this.visits;
 	}
 
-	public void addVisit(Visit visit) {
+	public void addVisitToPet(Visit visit) {
 		// Set the petId on the visit
 		visit.setPetId(this.getId());
 		// Still add to transient collection for backward compatibility

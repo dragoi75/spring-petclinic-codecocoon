@@ -27,7 +27,7 @@ import java.util.stream.Collectors;
 class R2dbcVisitRepositoryTests {
 
 	@Autowired
-	private VisitRepository visitRepository;
+	private VisitDao visitRepository;
 
 	@Test
 	void shouldFindVisitsByPetId() {

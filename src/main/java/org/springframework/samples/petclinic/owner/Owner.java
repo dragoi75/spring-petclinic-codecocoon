@@ -22,7 +22,7 @@ import org.springframework.core.style.ToStringCreator;
 import org.springframework.data.annotation.Transient;
 import org.springframework.data.relational.core.mapping.Column;
 import org.springframework.data.relational.core.mapping.Table;
-import org.springframework.samples.petclinic.model.Person;
+import org.springframework.samples.petclinic.model.Individual;
 import org.springframework.util.Assert;
 
 import jakarta.validation.constraints.Pattern;
@@ -39,7 +39,7 @@ import jakarta.validation.constraints.NotBlank;
  * @author Wick Dynex
  */
 @Table("owners")
-public class Owner extends Person {
+public class Owner extends Individual {
 
 	@Column("address")
 	@NotBlank
@@ -85,7 +85,7 @@ public class Owner extends Person {
 		return this.pets;
 	}
 
-	public void addPet(Pet pet) {
+	public void addNewPet(Pet pet) {
 		getPets().add(pet);
 	}
 
@@ -150,7 +150,7 @@ public class Owner extends Person {
 	 * @param petId the identifier of the {@link Pet}, must not be {@literal null}.
 	 * @param visit the visit to add, must not be {@literal null}.
 	 */
-	public void addVisit(Integer petId, Visit visit) {
+	public void addPetVisit(Integer petId, Visit visit) {
 		// Validate that the pet exists
 		Pet pet = getPet(petId);
 		Assert.notNull(pet, "Invalid Pet identifier!");

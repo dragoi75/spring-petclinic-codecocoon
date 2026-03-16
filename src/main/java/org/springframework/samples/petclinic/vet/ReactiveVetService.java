@@ -13,20 +13,19 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.springframework.samples.petclinic.owner;
+package org.springframework.samples.petclinic.vet;
 
+import org.springframework.data.domain.Pageable;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 /**
- * Service for {@link Pet} domain objects.
+ * Service for {@link Vet} domain objects.
  */
-public interface PetService {
+public interface ReactiveVetService {
 
-	Flux<Pet> findByOwnerId(Integer ownerId);
+	Mono<Vets> getVetsAsListReactive();
 
-	Mono<Pet> findByIdAndOwnerId(Integer id, Integer ownerId);
-
-	Mono<Pet> save(Owner owner, Pet pet);
+	Flux<Vet> findAllPaginatedReactive(Pageable pageable);
 
 }

@@ -23,7 +23,7 @@ import reactor.core.publisher.Mono;
 /**
  * Service for {@link Owner} domain objects.
  */
-public interface OwnerService {
+public interface OwnerReactiveService {
 
 	Flux<Owner> findByLastNameStartingWithReactive(@Nullable String lastName, Pageable pageable);
 
