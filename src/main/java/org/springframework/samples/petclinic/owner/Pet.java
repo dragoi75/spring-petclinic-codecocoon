@@ -48,13 +48,13 @@ public class Pet extends NamedElement {
 	private Integer ownerId;
 
 	@Transient
-	private PetType type;
+	private PetType petKind;
 
 	@Transient
-	private final Set<Visit> visits = new LinkedHashSet<>();
+	private final Set<Visit> visitSet = new LinkedHashSet<>();
 
-	public void setBirthDate(LocalDate birthDate) {
-		this.birthDate = birthDate;
+	public void setBirthDate(LocalDate dateOfBirth) {
+		this.birthDate = dateOfBirth;
 	}
 
 	public LocalDate getBirthDate() {
@@ -62,13 +62,13 @@ public class Pet extends NamedElement {
 	}
 
 	public PetType getType() {
-		return this.type;
+		return this.petKind;
 	}
 
-	public void setType(PetType type) {
-		this.type = type;
-		if (type != null) {
-			this.typeId = type.getId();
+	public void setType(PetType petKind) {
+		this.petKind = petKind;
+		if (petKind != null) {
+			this.typeId = petKind.getId();
 		}
 	}
 
@@ -76,27 +76,27 @@ public class Pet extends NamedElement {
 		return this.typeId;
 	}
 
-	public void setTypeId(Integer typeId) {
-		this.typeId = typeId;
+	public void setTypeId(Integer petKindId) {
+		this.typeId = petKindId;
 	}
 
 	public Integer getOwnerId() {
 		return this.ownerId;
 	}
 
-	public void setOwnerId(Integer ownerId) {
-		this.ownerId = ownerId;
+	public void setOwnerId(Integer proprietorId) {
+		this.ownerId = proprietorId;
 	}
 
 	public Collection<Visit> getVisits() {
-		return this.visits;
+		return this.visitSet;
 	}
 
-	public void addVisitToPet(Visit visit) {
+	public void addVisitToPet(Visit appointment) {
 		// Set the petId on the visit
-		visit.setPetId(this.getId());
+		appointment.setPetId(this.getId());
 		// Still add to transient collection for backward compatibility
-		getVisits().add(visit);
+		getVisits().add(appointment);
 	}
 
 }

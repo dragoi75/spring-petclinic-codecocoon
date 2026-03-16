@@ -40,13 +40,13 @@ import jakarta.xml.bind.annotation.XmlElement;
 public class Vet extends Individual {
 
 	@Transient
-	private Set<Specialty> specialties;
+	private Set<Specialty> expertiseAreas;
 
 	protected Set<Specialty> getSpecialtiesInternal() {
-		if (this.specialties == null) {
-			this.specialties = new HashSet<>();
+		if (this.expertiseAreas == null) {
+			this.expertiseAreas = new HashSet<>();
 		}
-		return this.specialties;
+		return this.expertiseAreas;
 	}
 
 	@XmlElement
@@ -60,8 +60,8 @@ public class Vet extends Individual {
 		return getSpecialtiesInternal().size();
 	}
 
-	public void addToSpecialties(Specialty specialty) {
-		getSpecialtiesInternal().add(specialty);
+	public void addToSpecialties(Specialty expertise) {
+		getSpecialtiesInternal().add(expertise);
 	}
 
 }

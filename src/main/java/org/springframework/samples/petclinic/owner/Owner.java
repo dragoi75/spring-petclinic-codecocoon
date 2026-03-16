@@ -55,60 +55,60 @@ public class Owner extends Individual {
 	private String telephone;
 
 	@Transient
-	private final List<Pet> pets = new ArrayList<>();
+	private final List<Pet> animalList = new ArrayList<>();
 
 	public String getAddress() {
 		return this.address;
 	}
 
-	public void setAddress(String address) {
-		this.address = address;
+	public void setAddress(String location) {
+		this.address = location;
 	}
 
 	public String getCity() {
 		return this.city;
 	}
 
-	public void setCity(String city) {
-		this.city = city;
+	public void setCity(String town) {
+		this.city = town;
 	}
 
 	public String getTelephone() {
 		return this.telephone;
 	}
 
-	public void setTelephone(String telephone) {
-		this.telephone = telephone;
+	public void setTelephone(String phoneNumber) {
+		this.telephone = phoneNumber;
 	}
 
 	public List<Pet> getPets() {
-		return this.pets;
+		return this.animalList;
 	}
 
-	public void addNewPet(Pet pet) {
-		getPets().add(pet);
+	public void addNewPet(Pet newCompanion) {
+		getPets().add(newCompanion);
 	}
 
 	/**
 	 * Return the Pet with the given name, or null if none found for this Owner.
-	 * @param name to test
+	 * @param label to test
 	 * @return the Pet with the given name, or null if no such Pet exists for this Owner
 	 */
-	public Pet getPet(String name) {
-		return getPet(name, false);
+	public Pet getPet(String label) {
+		return getPet(label, false);
 	}
 
 	/**
 	 * Return the Pet with the given id, or null if none found for this Owner.
-	 * @param id to test
+	 * @param key to test
 	 * @return the Pet with the given id, or null if no such Pet exists for this Owner
 	 */
-	public Pet getPet(Integer id) {
-		for (Pet pet : getPets()) {
-			if (!pet.isNew()) {
-				Integer compId = pet.getId();
-				if (compId.equals(id)) {
-					return pet;
+	public Pet getPet(Integer key) {
+		for (Pet newCompanion : getPets()) {
+			if (!newCompanion.isNew()) {
+				Integer componentKey = newCompanion.getId();
+				if (componentKey.equals(key)) {
+					return newCompanion;
 				}
 			}
 		}
@@ -117,16 +117,16 @@ public class Owner extends Individual {
 
 	/**
 	 * Return the Pet with the given name, or null if none found for this Owner.
-	 * @param name to test
-	 * @param ignoreNew whether to ignore new pets (pets that are not saved yet)
+	 * @param label to test
+	 * @param skipRecent whether to ignore new pets (pets that are not saved yet)
 	 * @return the Pet with the given name, or null if no such Pet exists for this Owner
 	 */
-	public Pet getPet(String name, boolean ignoreNew) {
-		for (Pet pet : getPets()) {
-			String compName = pet.getName();
-			if (compName != null && compName.equalsIgnoreCase(name)) {
-				if (!ignoreNew || !pet.isNew()) {
-					return pet;
+	public Pet getPet(String label, boolean skipRecent) {
+		for (Pet newCompanion : getPets()) {
+			String comparisonLabel = newCompanion.getName();
+			if (comparisonLabel != null && comparisonLabel.equalsIgnoreCase(label)) {
+				if (!skipRecent || !newCompanion.isNew()) {
+					return newCompanion;
 				}
 			}
 		}
@@ -147,19 +147,19 @@ public class Owner extends Individual {
 
 	/**
 	 * Sets the petId on the given {@link Visit}.
-	 * @param petId the identifier of the {@link Pet}, must not be {@literal null}.
-	 * @param visit the visit to add, must not be {@literal null}.
+	 * @param animalKey the identifier of the {@link Pet}, must not be {@literal null}.
+	 * @param appointment the visit to add, must not be {@literal null}.
 	 */
-	public void addPetVisit(Integer petId, Visit visit) {
+	public void addPetVisit(Integer animalKey, Visit appointment) {
 		// Validate that the pet exists
-		Pet pet = getPet(petId);
-		Assert.notNull(pet, "Invalid Pet identifier!");
+		Pet newCompanion = getPet(animalKey);
+		Assert.notNull(newCompanion, "Invalid Pet identifier!");
 
 		// Set the petId on the visit directly
-		visit.setPetId(petId);
+		appointment.setPetId(animalKey);
 
 		// For backward compatibility, still add to the pet's visits collection
-		pet.getVisits().add(visit);
+		newCompanion.getVisits().add(appointment);
 	}
 
 }

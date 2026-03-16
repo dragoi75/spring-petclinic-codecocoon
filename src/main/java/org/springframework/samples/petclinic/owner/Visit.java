@@ -55,24 +55,24 @@ public class Visit extends AbstractEntity {
 		return this.date;
 	}
 
-	public void setDate(LocalDate date) {
-		this.date = date;
+	public void setDate(LocalDate dayOfVisit) {
+		this.date = dayOfVisit;
 	}
 
 	public String getDescription() {
 		return this.description;
 	}
 
-	public void setDescription(String description) {
-		this.description = description;
+	public void setDescription(String details) {
+		this.description = details;
 	}
 
 	public Integer getPetId() {
 		return this.petId;
 	}
 
-	public void setPetId(Integer petId) {
-		this.petId = petId;
+	public void setPetId(Integer animalId) {
+		this.petId = animalId;
 	}
 
 }
